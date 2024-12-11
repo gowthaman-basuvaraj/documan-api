@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<migration xmlns="http://ebean-orm.github.io/xml/ns/dbmigration">
+    <changeSet type="apply">
+        <createTable name="customer" pkName="pk_customer">
+            <column name="id" type="bigint" primaryKey="true"/>
+            <column name="tags" type="varchar[]" notnull="true"/>
+            <column name="comments" type="jsonb" notnull="true"/>
+            <column name="attributes" type="jsonb" notnull="true"/>
+            <column name="tenant_id" type="bigint" notnull="true"/>
+            <column name="name" type="varchar" notnull="true"/>
+            <column name="address" type="text" notnull="true"/>
+            <column name="customer_type" type="varchar"/>
+            <column name="created_at" type="localdatetime" notnull="true"/>
+            <column name="modified_at" type="localdatetime" notnull="true"/>
+            <column name="created_by" type="varchar" notnull="true"/>
+            <column name="modified_by" type="varchar" notnull="true"/>
+            <column name="version" type="bigint" notnull="true"/>
+            <column name="deleted" type="boolean" defaultValue="false" notnull="true"/>
+        </createTable>
+        <createTable name="customer_person" pkName="pk_customer_person">
+            <column name="id" type="bigint" primaryKey="true"/>
+            <column name="tags" type="varchar[]" notnull="true"/>
+            <column name="comments" type="jsonb" notnull="true"/>
+            <column name="attributes" type="jsonb" notnull="true"/>
+            <column name="tenant_id" type="bigint" notnull="true"/>
+            <column name="customer_id" type="bigint" references="customer.id" foreignKeyName="fk_customer_person_customer_id" foreignKeyIndex="ix_customer_person_customer_id"/>
+            <column name="name" type="varchar" notnull="true"/>
+            <column name="address" type="text" notnull="true"/>
+            <column name="created_at" type="localdatetime" notnull="true"/>
+            <column name="modified_at" type="localdatetime" notnull="true"/>
+            <column name="created_by" type="varchar" notnull="true"/>
+            <column name="modified_by" type="varchar" notnull="true"/>
+            <column name="version" type="bigint" notnull="true"/>
+            <column name="deleted" type="boolean" defaultValue="false" notnull="true"/>
+        </createTable>
+        <createTable name="customer_type" pkName="pk_customer_type">
+            <column name="id" type="bigint" primaryKey="true"/>
+            <column name="tags" type="varchar[]" notnull="true"/>
+            <column name="comments" type="jsonb" notnull="true"/>
+            <column name="attributes" type="jsonb" notnull="true"/>
+            <column name="name" type="varchar" notnull="true"/>
+            <column name="description" type="varchar" notnull="true"/>
+            <column name="created_at" type="localdatetime" notnull="true"/>
+            <column name="modified_at" type="localdatetime" notnull="true"/>
+            <column name="created_by" type="varchar" notnull="true"/>
+            <column name="modified_by" type="varchar" notnull="true"/>
+            <column name="version" type="bigint" notnull="true"/>
+            <column name="deleted" type="boolean" defaultValue="false" notnull="true"/>
+            <uniqueConstraint name="uniq_customer_type" columnNames="name" oneToOne="false" nullableColumns=""/>
+        </createTable>
+        <createTable name="document" pkName="pk_document">
+            <column name="id" type="bigint" primaryKey="true"/>
+            <column name="tags" type="varchar[]" notnull="true"/>
+            <column name="comments" type="jsonb" notnull="true"/>
+            <column name="attributes" type="jsonb" notnull="true"/>
+            <column name="tenant_id" type="bigint" notnull="true"/>
+            <column name="name" type="varchar" notnull="true"/>
+            <column name="url" type="varchar" notnull="true"/>
+            <column name="doc_type" type="varchar" notnull="true"/>
+            <column name="person_id" type="bigint" references="customer_person.id" foreignKeyName="fk_document_person_id" foreignKeyIndex="ix_document_person_id"/>
+            <column name="customer_id" type="bigint" references="customer.id" foreignKeyName="fk_document_customer_id" foreignKeyIndex="ix_document_customer_id"/>
+            <column name="created_at" type="localdatetime" notnull="true"/>
+            <column name="modified_at" type="localdatetime" notnull="true"/>
+            <column name="created_by" type="varchar" notnull="true"/>
+            <column name="modified_by" type="varchar" notnull="true"/>
+            <column name="version" type="bigint" notnull="true"/>
+            <column name="deleted" type="boolean" defaultValue="false" notnull="true"/>
+        </createTable>
+        <createTable name="document_type" pkName="pk_document_type">
+            <column name="id" type="bigint" primaryKey="true"/>
+            <column name="tags" type="varchar[]" notnull="true"/>
+            <column name="comments" type="jsonb" notnull="true"/>
+            <column name="attributes" type="jsonb" notnull="true"/>
+            <column name="name" type="varchar" notnull="true"/>
+            <column name="description" type="varchar" notnull="true"/>
+            <column name="created_at" type="localdatetime" notnull="true"/>
+            <column name="modified_at" type="localdatetime" notnull="true"/>
+            <column name="created_by" type="varchar" notnull="true"/>
+            <column name="modified_by" type="varchar" notnull="true"/>
+            <column name="version" type="bigint" notnull="true"/>
+            <column name="deleted" type="boolean" defaultValue="false" notnull="true"/>
+            <uniqueConstraint name="uniq_doc_type" columnNames="name" oneToOne="false" nullableColumns=""/>
+        </createTable>
+        <createTable name="tenant" pkName="pk_tenant">
+            <column name="id" type="bigint" primaryKey="true"/>
+            <column name="tags" type="varchar[]" notnull="true"/>
+            <column name="comments" type="jsonb" notnull="true"/>
+            <column name="attributes" type="jsonb" notnull="true"/>
+            <column name="name" type="varchar" notnull="true"/>
+            <column name="domain" type="varchar" notnull="true"/>
+            <column name="tenant_type" type="varchar"/>
+            <column name="address" type="text" notnull="true"/>
+            <column name="created_at" type="localdatetime" notnull="true"/>
+            <column name="modified_at" type="localdatetime" notnull="true"/>
+            <column name="created_by" type="varchar" notnull="true"/>
+            <column name="modified_by" type="varchar" notnull="true"/>
+            <column name="version" type="bigint" notnull="true"/>
+            <column name="deleted" type="boolean" defaultValue="false" notnull="true"/>
+        </createTable>
+        <createTable name="workflow" pkName="pk_workflow">
+            <column name="id" type="bigint" primaryKey="true"/>
+            <column name="tags" type="varchar[]" notnull="true"/>
+            <column name="comments" type="jsonb" notnull="true"/>
+            <column name="attributes" type="jsonb" notnull="true"/>
+            <column name="name" type="varchar" notnull="true"/>
+            <column name="description" type="varchar" notnull="true"/>
+            <column name="tenant_id" type="bigint" references="tenant.id" foreignKeyName="fk_workflow_tenant_id" foreignKeyIndex="ix_workflow_tenant_id"/>
+            <column name="workflow_steps" type="jsonb" notnull="true"/>
+            <column name="created_at" type="localdatetime" notnull="true"/>
+            <column name="modified_at" type="localdatetime" notnull="true"/>
+            <column name="created_by" type="varchar" notnull="true"/>
+            <column name="modified_by" type="varchar" notnull="true"/>
+            <column name="version" type="bigint" notnull="true"/>
+            <column name="deleted" type="boolean" defaultValue="false" notnull="true"/>
+        </createTable>
+        <createTable name="workflow_instance" pkName="pk_workflow_instance">
+            <column name="id" type="bigint" primaryKey="true"/>
+            <column name="tags" type="varchar[]" notnull="true"/>
+            <column name="comments" type="jsonb" notnull="true"/>
+            <column name="attributes" type="jsonb" notnull="true"/>
+            <column name="tenant_id" type="bigint" notnull="true"/>
+            <column name="workflow_id" type="bigint" references="workflow.id" foreignKeyName="fk_workflow_instance_workflow_id" foreignKeyIndex="ix_workflow_instance_workflow_id"/>
+            <column name="start_date_time" type="localdatetime"/>
+            <column name="due_date_time" type="localdatetime"/>
+            <column name="workflow_status" type="varchar(9)" notnull="true" checkConstraint="check ( workflow_status in ('PENDING','STARTED','COMPLETED','BLOCKED'))" checkConstraintName="ck_workflow_instance_workflow_status"/>
+            <column name="workflow_details" type="jsonb" notnull="true"/>
+            <column name="created_at" type="localdatetime" notnull="true"/>
+            <column name="modified_at" type="localdatetime" notnull="true"/>
+            <column name="created_by" type="varchar" notnull="true"/>
+            <column name="modified_by" type="varchar" notnull="true"/>
+            <column name="version" type="bigint" notnull="true"/>
+            <column name="deleted" type="boolean" defaultValue="false" notnull="true"/>
+        </createTable>
+    </changeSet>
+</migration>

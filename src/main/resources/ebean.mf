@@ -1,0 +1,4 @@
+entity-packages: com.basuvaraj.domain
+querybean-packages: com.basuvaraj.domain
+transactional-packages: com.basuvaraj
+profile-location: true
