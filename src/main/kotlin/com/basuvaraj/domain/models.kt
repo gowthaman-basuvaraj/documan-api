@@ -58,6 +58,11 @@ open class CustomerType : BaseModel() {
 open class DocumentType : BaseModel() {
     var name: String = ""
     var description: String = ""
+    var isPersonal: Boolean = false
+
+    @DbArray
+    var requiredAttributes: List<String> = arrayListOf()
+
 }
 
 @Entity
