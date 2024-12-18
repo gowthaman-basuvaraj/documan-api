@@ -18,7 +18,28 @@ dependencies {
     implementation("io.ebean:ebean-ddl-generator:15.8.0")
     implementation("io.ebean:ebean-platform-postgres:15.8.0")
     implementation("io.ebean:ebean-migration:14.2.0")
+    implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.15.+")
+    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.15.+")
+    implementation("org.apache.httpcomponents:httpclient:4.5.14")
+    implementation("org.apache.poi:poi:5.2.3")
+    implementation("org.apache.poi:poi-ooxml:5.2.3")
+    implementation("net.jodah:expiringmap:0.5.11")
+    implementation("org.bitbucket.b_c:jose4j:0.9.4")
+    implementation("redis.clients:jedis:5.0.2")
+
+    implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
+    implementation("org.bouncycastle:bcpkix-jdk18on:1.78.1")
+    val openapi = "6.3.0"
+    // For Kotlin projects
+    kapt("io.javalin.community.openapi:openapi-annotation-processor:$openapi")
+    implementation("io.javalin.community.openapi:javalin-openapi-plugin:$openapi") // for /openapi route with JSON scheme
+    implementation("io.javalin.community.openapi:javalin-swagger-plugin:$openapi") // for Swagger UI
+    implementation("io.javalin.community.openapi:javalin-redoc-plugin:$openapi") // for ReDoc UI
+
     kapt("io.ebean:kotlin-querybean-generator:15.8.0")
+
+    implementation("net.cactusthorn.config:config-core:0.81")
+    kapt("net.cactusthorn.config:config-compiler:0.81")
 }
 
 tasks.test {

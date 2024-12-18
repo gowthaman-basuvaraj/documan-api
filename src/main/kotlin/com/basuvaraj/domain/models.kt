@@ -5,12 +5,13 @@ import io.ebean.annotation.*
 import io.ebean.annotation.Index
 import jakarta.persistence.*
 import java.time.LocalDateTime
+import java.util.*
 
 data class Comment(var text: String, val at: LocalDateTime, var by: String, var url: String? = null)
 data class Attribute(val name: String, val description: String, val value: Any)
 
 @MappedSuperclass
-open class BaseModel : Model() {
+open class SimpleBaseModel : Model() {
 
     @Id
     @GeneratedValue
@@ -33,6 +34,11 @@ open class BaseModel : Model() {
 
     @SoftDelete
     var deleted: Boolean = false
+
+}
+
+@MappedSuperclass
+open class BaseModel : SimpleBaseModel() {
 
     @DbArray
     var tags: List<String> = arrayListOf()
@@ -89,6 +95,47 @@ open class BaseTenantModel : BaseModel() {
 
 
 @Entity
+@Index(name = "unique_users", unique = true, columnNames = ["user_name"])
+open class User : BaseModel() {
+    var userName: String? = null
+
+    @ManyToOne
+    var tenant: Tenant? = null
+}
+
+@Entity
+open class UserSession : SimpleBaseModel() {
+    @ManyToOne
+    var user: User? = null
+    var sessionId: UUID? = null
+    var loginAt: LocalDateTime? = null
+    var logoutAt: LocalDateTime? = null
+    var authToken: String? = null
+    var ipAddress: String? = null
+
+    @DbArray
+    var roles: List<String> = emptyList()
+}
+
+@Entity
+open class KeycloakRoles : SimpleBaseModel() {
+    @Index(unique = true)
+    var name: String? = null
+}
+
+@Entity
+open class KeycloakCommunication : SimpleBaseModel() {
+    @DbJsonB
+    var request: Map<String, Any> = emptyMap()
+
+    @DbJsonB
+    var response: Map<String, Any> = emptyMap()
+    var requestOk: Boolean = false
+    var responseCode: Int = 200
+    var responseOk: Boolean = false
+}
+
+@Entity
 class Customer : BaseTenantModel() {
     var name: String = ""
     var gstins: List<String> = emptyList()
@@ -97,9 +144,7 @@ class Customer : BaseTenantModel() {
 
     @Column(columnDefinition = "text")
     var address: String = ""
-
     var customerType: String? = null
-
 }
 
 
@@ -186,4 +231,31 @@ class WorkflowInstance : BaseTenantModel() {
     @DbJsonB
     var workflowDetails: WorkflowDetails = WorkflowDetails(currentStatus = WorkflowStatus.PENDING)
 
+}
+
+
+data class RefreshHistory(
+    var oldAt: String = "",
+    var oldExpiryAt: String = "",
+    var newAt: String = "",
+    var newExpiryAt: String = "",
+    var createdAt: String = ""
+)
+
+@Entity
+open class AuthTokenCache : SimpleBaseModel() {
+    @Column(columnDefinition = "text")
+    var authToken: String = ""
+    var issuedAt: LocalDateTime = LocalDateTime.now()
+    var expiresAt: LocalDateTime = LocalDateTime.now()
+    var refreshExpiresAt: LocalDateTime = LocalDateTime.now()
+
+    @Column(columnDefinition = "text")
+    var refreshToken: String = ""
+    var userId: String = ""
+    var expired: Boolean = false
+    var loggedOut: Boolean = false
+
+    @DbJsonB
+    var refreshHistory: MutableList<RefreshHistory>? = arrayListOf()
 }
