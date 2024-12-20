@@ -138,28 +138,30 @@ object Auth {
         }
     }
 
-    private val jwtConsumer = JwtConsumerBuilder().setRequireExpirationTime().setAllowedClockSkewInSeconds(30).setRequireSubject().setExpectedAudience("account")
-        .setExpectedIssuer(getAuthEndpoint().issuer).setVerificationKeyResolver(HttpsJwksVerificationKeyResolver(HttpsJwks(getAuthEndpoint().jwksUri))).build()
+    private val jwtConsumer =
+        JwtConsumerBuilder().setRequireExpirationTime().setAllowedClockSkewInSeconds(30).setRequireSubject()
+            .setExpectedAudience("account")
+            .setExpectedIssuer(getAuthEndpoint().issuer)
+            .setVerificationKeyResolver(HttpsJwksVerificationKeyResolver(HttpsJwks(getAuthEndpoint().jwksUri))).build()
 
     private val jwtConsumerSkipValidate =
-        JwtConsumerBuilder().setSkipAllValidators().setVerificationKeyResolver(HttpsJwksVerificationKeyResolver(HttpsJwks(getAuthEndpoint().jwksUri))).build()
+        JwtConsumerBuilder().setSkipAllValidators()
+            .setVerificationKeyResolver(HttpsJwksVerificationKeyResolver(HttpsJwks(getAuthEndpoint().jwksUri))).build()
 
-     fun validateAuthToken(authToken: String, skipValidate: Boolean = false): AuthUser {
+    fun validateAuthToken(authToken: String, skipValidate: Boolean = false): AuthUser {
 
         //  Validate the JWT and process it to the Claims
         val jwtClaims = if (skipValidate) jwtConsumerSkipValidate.process(authToken) else jwtConsumer.process(authToken)
         val userId = jwtClaims.jwtClaims.claimsMap["preferred_username"] as String
         val tenant = jwtClaims.jwtClaims.claimsMap["tenant"] as Long
         val customer = jwtClaims.jwtClaims.claimsMap["customer"] as Long?
-        val roles = ((jwtClaims.jwtClaims.claimsMap["realm_access"] as Map<String, Any>)["roles"]) as List<String>
+        val roles = ((jwtClaims.jwtClaims.claimsMap["realm_access"] as Map<*, *>)["roles"]) as List<*>
         val date = Date(jwtClaims.jwtClaims.expirationTime.valueInMillis)
-
-
 
         return AuthUser(
             userName = userId,
             tenant = tenant,
-            roles = roles,
+            roles = roles.map { it.toString() },
             token = authToken,
             expiry = LocalDateTime.from(date.toInstant().atZone(ZoneId.systemDefault())),
             plantIds = emptyList(),
@@ -180,7 +182,8 @@ object Auth {
     fun init(ctx: Context) {
         val endpoint = getAuthEndpoint().authorizationEndpoint
 
-        val redirectUrl = "$endpoint?response_type=code&client_id=${appConfig.iamClient()}&redirect_uri=${appConfig.iamClientRedirectUri()}&scope=profile&state=1234zyx"
+        val redirectUrl =
+            "$endpoint?response_type=code&client_id=${appConfig.iamClient()}&redirect_uri=${appConfig.iamClientRedirectUri()}&scope=profile&state=1234zyx"
         ctx.redirect(redirectUrl)
     }
 
@@ -239,7 +242,8 @@ object Auth {
 
     fun refreshToken(ctx: Context) {
         //refresh authToken
-        val authToken = ctx.header("Authorization")?.replace("Bearer ", "")?.replace("Bearer: ", "")?.trim() ?: throw UnauthorizedResponse()
+        val authToken = ctx.header("Authorization")?.replace("Bearer ", "")?.replace("Bearer: ", "")?.trim()
+            ?: throw UnauthorizedResponse()
 
         val authUser = validateAuthToken(authToken, skipValidate = true)
         val client = ctx.queryParam("client") ?: throw BadRequestResponse("client not sent")
@@ -297,7 +301,8 @@ object Auth {
                         oldAt = authUser.token,
                         oldExpiryAt = expiresAt.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
                         newAt = atResponse.accessToken,
-                        newExpiryAt = LocalDateTime.now().plusSeconds(atResponse.expiresIn.toLong()).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
+                        newExpiryAt = LocalDateTime.now().plusSeconds(atResponse.expiresIn.toLong())
+                            .format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
                         createdAt = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
                     )
                 )
@@ -316,6 +321,12 @@ object Auth {
 }
 
 data class AuthUser(
-    val userName: String, val tenant: Long?, val roles: List<String>, val token: String, val expiry: LocalDateTime, val plantIds: List<String>, val customer: Long?
+    val userName: String,
+    val tenant: Long?,
+    val roles: List<String>,
+    val token: String,
+    val expiry: LocalDateTime,
+    val plantIds: List<String>,
+    val customer: Long?
 )
 
