@@ -1,4 +1,4 @@
-package com.basuvaraj
+package com.basuvaraj.com.basuvaraj
 
 import com.basuvaraj.auth.Auth
 import com.basuvaraj.domain.Session
@@ -19,7 +19,8 @@ fun main() {
             path("/api") {
                 before {
                     try {
-                        val authToken = it.header("authorization")?.replace("bearer", "", ignoreCase = true)
+                        val authToken = it.header("authorization")
+                            ?.replace("bearer", "", ignoreCase = true)
                             ?.replace("bearer:", "", ignoreCase = true)
                             ?.trim() ?: throw UnauthorizedResponse("authorization not sent")
 

@@ -213,8 +213,8 @@ object Auth {
         val atResponse = om.readValue<AuthTokenResponse>(message)
         val parsed = validateAuthToken(atResponse.accessToken)
 
-
         database.save(AuthTokenCache().apply {
+            this.roles = parsed.roles
             this.userId = parsed.userName
             this.authToken = atResponse.accessToken
             this.expiresAt = LocalDateTime.now().plusSeconds(atResponse.expiresIn.toLong())
@@ -232,10 +232,15 @@ object Auth {
             ?.trim() ?: return
         val authUser = validateAuthToken(authToken, skipValidate = true)
         logger.warn("User ${authUser.userName} is logging out")
+
         database.updateAll(
-            database.find(AuthTokenCache::class.java).where().eq("authToken", authToken).findList().onEach {
-                it.loggedOut = true
-            })
+            database.find(AuthTokenCache::class.java).where()
+                .eq("authToken", authToken)
+                .findList()
+                .onEach {
+                    it.loggedOut = true
+                }
+        )
 
         ctx.json(mapOf("status" to true))
     }

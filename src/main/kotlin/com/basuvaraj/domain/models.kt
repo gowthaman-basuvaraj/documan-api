@@ -7,8 +7,26 @@ import jakarta.persistence.*
 import java.time.LocalDateTime
 import java.util.*
 
+enum class AttributeType {
+    TEXT, DATE, FILE
+}
+
+enum class UserType {
+    ADMIN, TENANT
+}
+
+enum class CustomerType {
+    INDIVIDUAL, BUSINESS
+}
+
 data class Comment(var text: String, val at: LocalDateTime, var by: String, var url: String? = null)
-data class Attribute(val name: String, val description: String, val value: Any)
+data class Attribute(
+    val name: String,
+    val description: String,
+    val value: Any?,
+    val attrType: AttributeType
+)
+
 
 @MappedSuperclass
 open class SimpleBaseModel : Model() {
@@ -50,15 +68,6 @@ open class BaseModel : SimpleBaseModel() {
     var attributes: MutableMap<String, Attribute> = hashMapOf()
 }
 
-
-@Entity
-@Index(name = "uniq_customer_type", columnNames = ["name"], unique = true)
-open class CustomerType : BaseModel() {
-    var name: String = ""
-    var description: String = ""
-}
-
-
 @Entity
 @Index(name = "uniq_doc_type", columnNames = ["name"], unique = true)
 open class DocumentType : BaseModel() {
@@ -66,8 +75,8 @@ open class DocumentType : BaseModel() {
     var description: String = ""
     var isPersonal: Boolean = false
 
-    @DbArray
-    var requiredAttributes: List<String> = arrayListOf()
+    @DbJsonB
+    var requiredAttr: MutableList<Attribute> = arrayListOf()
 
 }
 
@@ -76,11 +85,15 @@ class Tenant : BaseModel() {
 
     var name: String = ""
     var domain: String = ""
-    var gstins: List<String> = emptyList()
-    var emails: List<String> = emptyList()
-    var phones: List<String> = emptyList()
 
-    var tenantType: String? = null
+    @DbArray
+    var gstins: List<String> = emptyList()
+
+    @DbArray
+    var emails: List<String> = emptyList()
+
+    @DbArray
+    var phones: List<String> = emptyList()
 
     @Column(columnDefinition = "text")
     var address: String = ""
@@ -93,11 +106,14 @@ open class BaseTenantModel : BaseModel() {
     var tenantId: Long? = null
 }
 
-
 @Entity
+@Table(name = "users")
 @Index(name = "unique_users", unique = true, columnNames = ["user_name"])
 open class User : BaseModel() {
     var userName: String? = null
+
+    @Enumerated(EnumType.STRING)
+    var userType: UserType? = UserType.ADMIN
 
     @ManyToOne
     var tenant: Tenant? = null
@@ -126,10 +142,11 @@ open class KeycloakRoles : SimpleBaseModel() {
 @Entity
 open class KeycloakCommunication : SimpleBaseModel() {
     @DbJsonB
-    var request: Map<String, Any> = emptyMap()
+    var request: Any? = null
 
     @DbJsonB
-    var response: Map<String, Any> = emptyMap()
+    var response: Any? = null
+    var purpose: String? = null
     var requestOk: Boolean = false
     var responseCode: Int = 200
     var responseOk: Boolean = false
@@ -138,13 +155,21 @@ open class KeycloakCommunication : SimpleBaseModel() {
 @Entity
 class Customer : BaseTenantModel() {
     var name: String = ""
+
+    @DbArray
     var gstins: List<String> = emptyList()
+
+    @DbArray
     var emails: List<String> = emptyList()
+
+    @DbArray
     var phones: List<String> = emptyList()
 
     @Column(columnDefinition = "text")
     var address: String = ""
-    var customerType: String? = null
+
+    @Enumerated(EnumType.STRING)
+    var customerType: CustomerType? = null
 }
 
 
@@ -255,6 +280,9 @@ open class AuthTokenCache : SimpleBaseModel() {
     var userId: String = ""
     var expired: Boolean = false
     var loggedOut: Boolean = false
+
+    @DbArray
+    var roles: List<String> = emptyList()
 
     @DbJsonB
     var refreshHistory: MutableList<RefreshHistory>? = arrayListOf()

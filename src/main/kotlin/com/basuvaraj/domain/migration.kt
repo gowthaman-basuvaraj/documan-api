@@ -1,5 +1,4 @@
 package com.basuvaraj.domain
-
 import io.ebean.annotation.Platform
 import io.ebean.dbmigration.DbMigration
 
