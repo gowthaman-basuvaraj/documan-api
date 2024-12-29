@@ -73,7 +73,7 @@ open class BaseModel : SimpleBaseModel() {
     var comments: List<Comment> = arrayListOf()
 
     @DbJsonB
-    var attributes: MutableMap<String, Attribute> = hashMapOf()
+    var attributes: Map<String, Attribute> = hashMapOf()
 }
 
 @Entity
@@ -85,7 +85,7 @@ open class DocumentType : BaseModel() {
     var isPersonal: Boolean = false
 
     @DbJsonB
-    var requiredAttr: MutableList<Attribute> = arrayListOf()
+    var requiredAttr: List<Attribute> = arrayListOf()
 
 }
 
@@ -255,7 +255,7 @@ class Workflow : BaseModel() {
     var tenant: Tenant? = null
 
     @DbJsonB
-    var workflowSteps: MutableList<WorkflowStep> = arrayListOf()
+    var workflowSteps: List<WorkflowStep> = arrayListOf()
 }
 
 enum class WorkflowStatus {

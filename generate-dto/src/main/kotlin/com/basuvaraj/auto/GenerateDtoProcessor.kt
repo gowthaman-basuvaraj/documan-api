@@ -45,14 +45,14 @@ class GenerateDtoProcessor : AbstractProcessor() {
                 return element.enclosedElements
             }
         }
-        annotatedHandlers.forEach { element ->
+        annotatedHandlers.forEach { targetEntity ->
             // ((TypeElement) ((DeclaredType) superclass).asElement()
 
-            val variables = collectVariables(element)
+            val variables = collectVariables(targetEntity)
                 .filterIsInstance<VariableElement>()
                 .filter { it.getAnnotation(SkipDto::class.java) == null }
 
-            val simpleName = element.simpleName
+            val simpleName = targetEntity.simpleName
             val simpleCallName =
                 simpleName.toString().mapIndexed { index, s -> if (index == 0) "$s".lowercase() else "$s" }
                     .joinToString("")
@@ -60,7 +60,7 @@ class GenerateDtoProcessor : AbstractProcessor() {
             val fileName = "${simpleName}Dto"
             println("for $simpleName => ${variables.joinToString(", ") { it.simpleName.toString() }}")
 
-            val pkg = getPkgName(processingEnv.elementUtils, element)
+            val pkg = getPkgName(processingEnv.elementUtils, targetEntity)
 
             val javaFile = FileSpec
                 .builder("${pkg}.dto", fileName)
@@ -96,13 +96,26 @@ class GenerateDtoProcessor : AbstractProcessor() {
                             }
 
                         }
-                        .addFunction(
-                            FunSpec.builder("from$simpleName")
-                                .addParameter(simpleCallName, element.asType().asTypeName())
-                                .returns(TypeVariableName(fileName))
-                                .addStatement("return $fileName(${makeCallStr(variables, simpleCallName)})")
-                                .build()
-                        )
+                        .build()
+                )
+                .addFunction(
+                    FunSpec.builder("toDto")
+                        .receiver(targetEntity.asType().asTypeName())
+                        .returns(TypeVariableName(fileName))
+                        .addStatement("return $fileName(${makeCallStr(variables)})")
+                        .build()
+                )
+                .addFunction(
+                    FunSpec.builder("fromDto")
+                        .receiver(targetEntity.asType().asTypeName())
+                        .addParameter("dto", TypeVariableName(fileName))
+                        .returns(targetEntity.asType().asTypeName())
+                        .apply {
+                            variables.forEach { variableElement ->
+                                addStatement("this.${variableElement.simpleName} = dto.${variableElement.simpleName}")
+                            }
+                        }
+                        .addStatement("return this")
                         .build()
                 )
                 .build()
@@ -133,8 +146,8 @@ class GenerateDtoProcessor : AbstractProcessor() {
         return variableElement.asType().asTypeName().toString().startsWith("com.basuvaraj")
     }
 
-    private fun makeCallStr(variables: List<VariableElement>, simpleCallName: String): String {
-        return variables.joinToString(", ") { ve -> "${ve.simpleName} = ${simpleCallName}.${ve.getSimpleName()}" }
+    private fun makeCallStr(variables: List<VariableElement>): String {
+        return variables.joinToString(", ") { ve -> "${ve.simpleName} = this.${ve.simpleName}" }
     }
 
     private fun TypeName.javaToKotlinType(): TypeName = if (this is ParameterizedTypeName) {
