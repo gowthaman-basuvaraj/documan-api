@@ -113,6 +113,7 @@ class Tenant : BaseModel() {
 @MappedSuperclass
 open class BaseTenantModel : BaseModel() {
     @TenantId
+    @SkipDto //this should not come from UI, this should be populated
     var tenantId: Long? = null
 }
 
@@ -182,6 +183,7 @@ open class KeycloakCommunication : SimpleBaseModel() {
 }
 
 @Entity
+@Dto
 class Customer : BaseTenantModel() {
     var name: String = ""
 
@@ -203,6 +205,7 @@ class Customer : BaseTenantModel() {
 
 
 @Entity
+@Dto
 class CustomerPerson : BaseTenantModel() {
     @ManyToOne
     var customer: Customer? = null
@@ -215,6 +218,7 @@ class CustomerPerson : BaseTenantModel() {
 }
 
 @Entity
+@Dto
 open class Document : BaseTenantModel() {
     var name: String = ""
     var url: String = ""
@@ -242,6 +246,7 @@ data class WorkflowStep(
 )
 
 @Entity
+@Dto
 class Workflow : BaseModel() {
     var name: String = ""
     var description: String = ""
@@ -273,6 +278,7 @@ data class WorkflowDetails(
 )
 
 @Entity
+@Dto
 class WorkflowInstance : BaseTenantModel() {
     @ManyToOne
     var workflow: Workflow? = null
