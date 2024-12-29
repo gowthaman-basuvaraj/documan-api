@@ -1,5 +1,7 @@
 package com.basuvaraj.domain
 
+import com.basuvaraj.auto.Dto
+import com.basuvaraj.auto.SkipDto
 import io.ebean.Model
 import io.ebean.annotation.*
 import io.ebean.annotation.Index
@@ -12,7 +14,7 @@ enum class AttributeType {
 }
 
 enum class UserType {
-    ADMIN, TENANT
+    ADMIN, USER
 }
 
 enum class CustomerType {
@@ -36,21 +38,27 @@ open class SimpleBaseModel : Model() {
     var id: Long = 0L
 
     @WhenCreated
+    @SkipDto
     var createdAt: LocalDateTime? = null
 
     @WhenModified
+    @SkipDto
     var modifiedAt: LocalDateTime? = null
 
     @WhoCreated
+    @SkipDto
     var createdBy: String? = null
 
     @WhoModified
+    @SkipDto
     var modifiedBy: String? = null
 
     @Version
+    @SkipDto
     var version: Long = 1L
 
     @SoftDelete
+    @SkipDto
     var deleted: Boolean = false
 
 }
@@ -70,6 +78,7 @@ open class BaseModel : SimpleBaseModel() {
 
 @Entity
 @Index(name = "uniq_doc_type", columnNames = ["name"], unique = true)
+@Dto
 open class DocumentType : BaseModel() {
     var name: String = ""
     var description: String = ""
@@ -81,6 +90,7 @@ open class DocumentType : BaseModel() {
 }
 
 @Entity
+@Dto
 class Tenant : BaseModel() {
 
     var name: String = ""
@@ -109,14 +119,23 @@ open class BaseTenantModel : BaseModel() {
 @Entity
 @Table(name = "users")
 @Index(name = "unique_users", unique = true, columnNames = ["user_name"])
+@Dto
 open class User : BaseModel() {
     var userName: String? = null
 
     @Enumerated(EnumType.STRING)
     var userType: UserType? = UserType.ADMIN
 
-    @ManyToOne
-    var tenant: Tenant? = null
+    @DbArray
+    var roles: List<String> = emptyList()
+
+    var tenantId: Long? = null
+
+    @SkipDto
+    var keycloakId: String? = null
+
+    @SkipDto
+    var keycloakSyncAt: LocalDateTime? = null
 }
 
 @Entity
@@ -134,9 +153,19 @@ open class UserSession : SimpleBaseModel() {
 }
 
 @Entity
-open class KeycloakRoles : SimpleBaseModel() {
+@Table(name = "roles")
+@Dto
+open class Role : SimpleBaseModel() {
     @Index(unique = true)
     var name: String? = null
+
+    var description: String? = null
+
+    @SkipDto
+    var keycloakId: String? = null
+
+    @SkipDto
+    var keycloakSyncAt: LocalDateTime? = null
 }
 
 @Entity

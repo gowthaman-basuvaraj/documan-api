@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<migration xmlns="http://ebean-orm.github.io/xml/ns/dbmigration">
+    <changeSet type="apply">
+        <alterColumn columnName="tenant_id" tableName="users" dropForeignKey="fk_users_tenant_id" dropForeignKeyIndex="ix_users_tenant_id"/>
+    </changeSet>
+</migration>

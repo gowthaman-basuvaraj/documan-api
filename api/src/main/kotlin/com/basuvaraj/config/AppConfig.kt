@@ -64,10 +64,6 @@ interface AppConfig {
     @Key("app.iam.client_secret")
     fun iamClientSecret(): Optional<String>
 
-    @Key("app.integration.rmc")
-    @Default("https://www.readymixerp.com")
-    fun integrationRmc(): String
-
     @Key("app.cache.redis_uri")
     fun redisUri(): Optional<String>
 
@@ -82,17 +78,11 @@ interface AppConfig {
     @Default("false")
     fun enforcePayloadEncryption(): Boolean
 
-    @Key("app.scripts.path")
-    fun scriptsPath(): String
-
     @Key("app.security.private_key")
     fun privateKey(): Optional<String>
 
     @Key("app.security.public_key")
     fun publicKey(): Optional<String>
-
-    @Key("app.locate.api_key")
-    fun locateApiKey(): Optional<String>
 
     @Key("app.s3.url")
     fun s3Url(): Optional<String>
