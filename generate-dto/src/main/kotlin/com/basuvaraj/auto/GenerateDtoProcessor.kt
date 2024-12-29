@@ -2,6 +2,7 @@ package com.basuvaraj.auto
 
 import com.google.auto.service.AutoService
 import com.squareup.kotlinpoet.*
+import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import java.io.File
 import javax.annotation.processing.*
 import javax.lang.model.SourceVersion
@@ -11,7 +12,10 @@ import javax.lang.model.element.VariableElement
 import javax.lang.model.type.DeclaredType
 import javax.lang.model.type.TypeKind
 import javax.lang.model.util.Elements
-
+import kotlin.metadata.isNullable
+import kotlin.metadata.jvm.KotlinClassMetadata
+import kotlin.reflect.jvm.internal.impl.builtins.jvm.JavaToKotlinClassMap
+import kotlin.reflect.jvm.internal.impl.name.FqName
 
 @SupportedAnnotationTypes(
     "com.basuvaraj.auto.Dto", "com.basuvaraj.auto.SkipDto"
@@ -44,17 +48,22 @@ class GenerateDtoProcessor : AbstractProcessor() {
         annotatedHandlers.forEach { element ->
             // ((TypeElement) ((DeclaredType) superclass).asElement()
 
-
             val variables = collectVariables(element)
                 .filterIsInstance<VariableElement>()
                 .filter { it.getAnnotation(SkipDto::class.java) == null }
 
             val simpleName = element.simpleName
+            val simpleCallName =
+                simpleName.toString().mapIndexed { index, s -> if (index == 0) "$s".lowercase() else "$s" }
+                    .joinToString("")
+
             val fileName = "${simpleName}Dto"
             println("for $simpleName => ${variables.joinToString(", ") { it.simpleName.toString() }}")
 
             val pkg = getPkgName(processingEnv.elementUtils, element)
-            val javaFile = FileSpec.builder("${pkg}.dto", fileName)
+
+            val javaFile = FileSpec
+                .builder("${pkg}.dto", fileName)
                 .addType(
                     TypeSpec.classBuilder(fileName)
                         .primaryConstructor(
@@ -62,8 +71,12 @@ class GenerateDtoProcessor : AbstractProcessor() {
                                 .apply {
                                     variables.forEach { variableElement ->
                                         val varName = variableElement.simpleName.toString()
-                                        val varType = variableElement.asType().asTypeName()
-                                        addParameter(varName, varType)
+                                        val varType = variableElement.asType()
+                                        addParameter(
+                                            varName,
+                                            varType.asTypeName().javaToKotlinType()
+                                                .copy(nullable = checkNullable(variableElement))
+                                        )
                                     }
                                 }
                                 .build()
@@ -72,13 +85,24 @@ class GenerateDtoProcessor : AbstractProcessor() {
                                 val varName = variableElement.simpleName.toString()
                                 val varType = variableElement.asType().asTypeName()
                                 addProperty(
-                                    PropertySpec.builder(varName, varType)
+                                    PropertySpec.builder(
+                                        varName, varType.javaToKotlinType()
+                                            .copy(nullable = checkNullable(variableElement))
+                                    )
                                         .initializer(varName)
                                         .build()
                                 )
+
                             }
 
                         }
+                        .addFunction(
+                            FunSpec.builder("from$simpleName")
+                                .addParameter(simpleCallName, element.asType().asTypeName())
+                                .returns(TypeVariableName(fileName))
+                                .addStatement("return $fileName(${makeCallStr(variables, simpleCallName)})")
+                                .build()
+                        )
                         .build()
                 )
                 .build()
@@ -94,5 +118,34 @@ class GenerateDtoProcessor : AbstractProcessor() {
         return true
     }
 
+    @OptIn(DelicateKotlinPoetApi::class)
+    private fun checkNullable(variableElement: VariableElement): Boolean {
+        val md = variableElement.enclosingElement.getAnnotation(Metadata::class.java)
+        val kcm = KotlinClassMetadata.readLenient(md)
+        if (kcm is KotlinClassMetadata.Class) {
+            val kmc = kcm.kmClass
+            for (property in kmc.properties) {
+                if (property.name == variableElement.simpleName.toString()) {
+                    return property.returnType.isNullable
+                }
+            }
+        }
+        return variableElement.asType().asTypeName().toString().startsWith("com.basuvaraj")
+    }
+
+    private fun makeCallStr(variables: List<VariableElement>, simpleCallName: String): String {
+        return variables.joinToString(", ") { ve -> "${ve.simpleName} = ${simpleCallName}.${ve.getSimpleName()}" }
+    }
+
+    private fun TypeName.javaToKotlinType(): TypeName = if (this is ParameterizedTypeName) {
+        (rawType.javaToKotlinType() as ClassName).parameterizedBy(
+            *typeArguments.map { it.javaToKotlinType() }.toTypedArray()
+        )
+    } else {
+        val className = JavaToKotlinClassMap.INSTANCE
+            .mapJavaToKotlin(FqName(toString()))?.asSingleFqName()?.asString()
+        if (className == null) this
+        else ClassName.bestGuess(className)
+    }
 
 }

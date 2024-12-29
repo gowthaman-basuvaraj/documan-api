@@ -11,6 +11,8 @@ repositories {
     mavenCentral()
 }
 dependencies {
+    implementation("org.jetbrains.kotlin:kotlin-metadata-jvm:2.1.0")
+    implementation("org.jetbrains.kotlin:kotlin-reflect:2.1.0")
     implementation("io.ebean:ebean:15.8.0")
     implementation(project(":generate-dto"))
     kapt(project(":generate-dto"))

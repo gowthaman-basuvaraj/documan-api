@@ -12,6 +12,9 @@ repositories {
 }
 dependencies {
     kapt ("com.google.auto.service:auto-service:1.1.1")
+    implementation("org.jetbrains.kotlin:kotlin-metadata-jvm:2.1.0")
+    implementation("org.jetbrains.kotlin:kotlin-reflect:2.1.0")
     implementation("com.squareup:kotlinpoet:2.0.0")
+    implementation("com.squareup:kotlinpoet-metadata:2.0.0")
     implementation ("com.google.auto.service:auto-service:1.1.1")
 }

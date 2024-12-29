@@ -122,7 +122,7 @@ open class BaseTenantModel : BaseModel() {
 @Index(name = "unique_users", unique = true, columnNames = ["user_name"])
 @Dto
 open class User : BaseModel() {
-    var userName: String? = null
+    var userName: String = ""
 
     @Enumerated(EnumType.STRING)
     var userType: UserType? = UserType.ADMIN
@@ -158,9 +158,9 @@ open class UserSession : SimpleBaseModel() {
 @Dto
 open class Role : SimpleBaseModel() {
     @Index(unique = true)
-    var name: String? = null
+    var name: String = ""
 
-    var description: String? = null
+    var description: String = ""
 
     @SkipDto
     var keycloakId: String? = null
@@ -200,7 +200,7 @@ class Customer : BaseTenantModel() {
     var address: String = ""
 
     @Enumerated(EnumType.STRING)
-    var customerType: CustomerType? = null
+    var customerType: CustomerType = CustomerType.BUSINESS
 }
 
 
