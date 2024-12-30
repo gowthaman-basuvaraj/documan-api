@@ -31,7 +31,7 @@
             <column name="emails" type="varchar[]" notnull="true"/>
             <column name="phones" type="varchar[]" notnull="true"/>
             <column name="address" type="text" notnull="true"/>
-            <column name="customer_type" type="varchar(10)" checkConstraint="check ( customer_type in ('INDIVIDUAL','BUSINESS'))" checkConstraintName="ck_customer_customer_type"/>
+            <column name="customer_type" type="varchar(10)" notnull="true" checkConstraint="check ( customer_type in ('INDIVIDUAL','BUSINESS'))" checkConstraintName="ck_customer_customer_type"/>
             <column name="created_at" type="localdatetime" notnull="true"/>
             <column name="modified_at" type="localdatetime" notnull="true"/>
             <column name="created_by" type="varchar" notnull="true"/>
@@ -107,8 +107,8 @@
         </createTable>
         <createTable name="roles" pkName="pk_roles">
             <column name="id" type="bigint" primaryKey="true"/>
-            <column name="name" type="varchar"/>
-            <column name="description" type="varchar"/>
+            <column name="name" type="varchar" notnull="true"/>
+            <column name="description" type="varchar" notnull="true"/>
             <column name="keycloak_id" type="varchar"/>
             <column name="keycloak_sync_at" type="localdatetime"/>
             <column name="created_at" type="localdatetime" notnull="true"/>
@@ -117,7 +117,7 @@
             <column name="modified_by" type="varchar" notnull="true"/>
             <column name="version" type="bigint" notnull="true"/>
             <column name="deleted" type="boolean" defaultValue="false" notnull="true"/>
-            <uniqueConstraint name="uq_roles_name" columnNames="name" oneToOne="false" nullableColumns="name"/>
+            <uniqueConstraint name="uq_roles_name" columnNames="name" oneToOne="false" nullableColumns=""/>
         </createTable>
         <createTable name="tenant" pkName="pk_tenant">
             <column name="id" type="bigint" primaryKey="true"/>
@@ -142,10 +142,10 @@
             <column name="tags" type="varchar[]" notnull="true"/>
             <column name="comments" type="jsonb" notnull="true"/>
             <column name="attributes" type="jsonb" notnull="true"/>
-            <column name="user_name" type="varchar"/>
+            <column name="user_name" type="varchar" notnull="true"/>
             <column name="user_type" type="varchar(5)" checkConstraint="check ( user_type in ('ADMIN','USER'))" checkConstraintName="ck_users_user_type"/>
             <column name="roles" type="varchar[]" notnull="true"/>
-            <column name="tenant_id" type="bigint" references="tenant.id" foreignKeyName="fk_users_tenant_id" foreignKeyIndex="ix_users_tenant_id"/>
+            <column name="tenant_id" type="bigint"/>
             <column name="keycloak_id" type="varchar"/>
             <column name="keycloak_sync_at" type="localdatetime"/>
             <column name="created_at" type="localdatetime" notnull="true"/>
@@ -154,7 +154,7 @@
             <column name="modified_by" type="varchar" notnull="true"/>
             <column name="version" type="bigint" notnull="true"/>
             <column name="deleted" type="boolean" defaultValue="false" notnull="true"/>
-            <uniqueConstraint name="unique_users" columnNames="user_name" oneToOne="false" nullableColumns="user_name"/>
+            <uniqueConstraint name="unique_users" columnNames="user_name" oneToOne="false" nullableColumns=""/>
         </createTable>
         <createTable name="user_session" pkName="pk_user_session">
             <column name="id" type="bigint" primaryKey="true"/>
