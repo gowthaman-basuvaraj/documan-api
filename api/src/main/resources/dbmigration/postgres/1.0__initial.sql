@@ -35,7 +35,7 @@ create table customer (
   gstins                        varchar[] not null,
   emails                        varchar[] not null,
   phones                        varchar[] not null,
-  customer_type                 varchar(10),
+  customer_type                 varchar(10) not null,
   created_by                    varchar(255) not null,
   modified_by                   varchar(255) not null,
   constraint ck_customer_customer_type check ( customer_type in ('INDIVIDUAL','BUSINESS')),
@@ -123,8 +123,8 @@ create table roles (
   modified_at                   timestamp not null,
   version                       bigint not null,
   deleted                       boolean default false not null,
-  name                          varchar(255),
-  description                   varchar(255),
+  name                          varchar(255) not null,
+  description                   varchar(255) not null,
   keycloak_id                   varchar(255),
   created_by                    varchar(255) not null,
   modified_by                   varchar(255) not null,
@@ -163,7 +163,7 @@ create table users (
   tags                          varchar[] not null,
   comments                      jsonb not null,
   attributes                    jsonb not null,
-  user_name                     varchar(255),
+  user_name                     varchar(255) not null,
   user_type                     varchar(5),
   roles                         varchar[] not null,
   keycloak_id                   varchar(255),
@@ -240,9 +240,6 @@ alter table document add constraint fk_document_person_id foreign key (person_id
 
 create index ix_document_customer_id on document (customer_id);
 alter table document add constraint fk_document_customer_id foreign key (customer_id) references customer (id) on delete restrict on update restrict;
-
-create index ix_users_tenant_id on users (tenant_id);
-alter table users add constraint fk_users_tenant_id foreign key (tenant_id) references tenant (id) on delete restrict on update restrict;
 
 create index ix_user_session_user_id on user_session (user_id);
 alter table user_session add constraint fk_user_session_user_id foreign key (user_id) references users (id) on delete restrict on update restrict;
