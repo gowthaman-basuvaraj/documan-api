@@ -5,10 +5,7 @@ import com.basuvaraj.domain.Role
 import com.basuvaraj.domain.Session.database
 import com.basuvaraj.domain.Tenant
 import com.basuvaraj.domain.User
-import com.basuvaraj.domain.dto.DocumentTypeDto
-import com.basuvaraj.domain.dto.RoleDto
-import com.basuvaraj.domain.dto.TenantDto
-import com.basuvaraj.domain.dto.UserDto
+import com.basuvaraj.domain.dto.*
 import io.javalin.http.Context
 import io.javalin.http.NotFoundResponse
 import io.javalin.openapi.*
@@ -28,7 +25,7 @@ object AdminCtrl {
         )
         fun getAll(it: Context) {
             it.json(
-                database.find(Tenant::class.java).findList()
+                database.find(Tenant::class.java).findList().map { it.toDto() }
             )
         }
 
@@ -45,11 +42,17 @@ object AdminCtrl {
             methods = [HttpMethod.POST]
         )
         fun save(it: Context) {
-            val t = it.bodyAsClass(Tenant::class.java)
+            val t = it.bodyAsClass(TenantDto::class.java)
             if (t.id == 0L) {
-                database.save(t)
+                database.save(Tenant().apply {
+                    fromDto(t)
+                })
             } else {
-                database.update(t)
+                database.update(
+                    database.find(Tenant::class.java, t.id)?.apply {
+                        fromDto(t)
+                    } ?: throw NotFoundResponse()
+                )
             }
             it.json(t)
         }
@@ -73,7 +76,7 @@ object AdminCtrl {
             it.json(
                 database.find(Tenant::class.java, it.pathParam("id"))?.apply {
                     delete()
-                } ?: throw NotFoundResponse()
+                }?.toDto() ?: throw NotFoundResponse()
             )
         }
     }
@@ -95,7 +98,7 @@ object AdminCtrl {
         )
         fun getAll(it: Context) {
             it.json(
-                database.find(User::class.java).findList()
+                database.find(User::class.java).findList().map { it.toDto() }
             )
         }
 
@@ -112,12 +115,19 @@ object AdminCtrl {
             methods = [HttpMethod.POST]
         )
         fun save(it: Context) {
-            val t = it.bodyAsClass(User::class.java)
+            val t = it.bodyAsClass(UserDto::class.java)
             if (t.id == 0L) {
-                database.save(t)
+                database.save(User().apply {
+                    fromDto(t)
+                })
             } else {
-                database.update(t)
+                database.update(
+                    database.find(User::class.java, t.id)?.apply {
+                        fromDto(t)
+                    } ?: throw NotFoundResponse()
+                )
             }
+            it.json(t)
         }
 
         @OpenApi(
@@ -133,7 +143,7 @@ object AdminCtrl {
             it.json(
                 database.find(User::class.java, it.pathParam("id"))?.apply {
                     delete()
-                } ?: throw NotFoundResponse()
+                }?.toDto() ?: throw NotFoundResponse()
             )
         }
     }
@@ -154,7 +164,7 @@ object AdminCtrl {
         )
         fun getAll(it: Context) {
             it.json(
-                database.find(DocumentType::class.java).findList()
+                database.find(DocumentType::class.java).findList().map { it.toDto() }
             )
         }
 
@@ -176,12 +186,19 @@ object AdminCtrl {
             methods = [HttpMethod.POST]
         )
         fun save(it: Context) {
-            val t = it.bodyAsClass(DocumentType::class.java)
+            val t = it.bodyAsClass(DocumentTypeDto::class.java)
             if (t.id == 0L) {
-                database.save(t)
+                database.save(DocumentType().apply {
+                    fromDto(t)
+                })
             } else {
-                database.update(t)
+                database.update(
+                    database.find(DocumentType::class.java, t.id)?.apply {
+                        fromDto(t)
+                    } ?: throw NotFoundResponse()
+                )
             }
+            it.json(t)
         }
 
         @OpenApi(
@@ -197,7 +214,7 @@ object AdminCtrl {
             it.json(
                 database.find(DocumentType::class.java, it.pathParam("id"))?.apply {
                     delete()
-                } ?: throw NotFoundResponse()
+                }?.toDto() ?: throw NotFoundResponse()
             )
         }
     }
@@ -215,7 +232,7 @@ object AdminCtrl {
         )
         fun getAll(it: Context) {
             it.json(
-                database.find(Role::class.java).findList()
+                database.find(Role::class.java).findList().map { it.toDto() }
             )
         }
 
@@ -229,12 +246,19 @@ object AdminCtrl {
             methods = [HttpMethod.POST]
         )
         fun save(it: Context) {
-            val t = it.bodyAsClass(Role::class.java)
+            val t = it.bodyAsClass(RoleDto::class.java)
             if (t.id == 0L) {
-                database.save(t)
+                database.save(Role().apply {
+                    fromDto(t)
+                })
             } else {
-                database.update(t)
+                database.update(
+                    database.find(Role::class.java, t.id)?.apply {
+                        fromDto(t)
+                    } ?: throw NotFoundResponse()
+                )
             }
+            it.json(t)
         }
 
         @OpenApi(
@@ -250,7 +274,7 @@ object AdminCtrl {
             it.json(
                 database.find(Role::class.java, it.pathParam("id"))?.apply {
                     delete()
-                } ?: throw NotFoundResponse()
+                }?.toDto() ?: throw NotFoundResponse()
             )
         }
     }
