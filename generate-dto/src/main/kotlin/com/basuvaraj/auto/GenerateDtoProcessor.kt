@@ -24,11 +24,7 @@ import kotlin.reflect.jvm.internal.impl.name.FqName
 @AutoService(Processor::class)
 class GenerateDtoProcessor : AbstractProcessor() {
 
-    private fun getPkgName(elementUtils: Elements, typeElement: Element): String {
-        val pkg = elementUtils.getPackageOf(typeElement)
 
-        return pkg.qualifiedName.toString()
-    }
 
     @OptIn(DelicateKotlinPoetApi::class)
     override fun process(set: Set<TypeElement?>, roundEnvironment: RoundEnvironment): Boolean {

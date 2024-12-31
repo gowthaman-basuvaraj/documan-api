@@ -1,9 +1,12 @@
 package com.basuvaraj
 
 import com.basuvaraj.auth.Auth
-import com.basuvaraj.controllers.admin.AdminCtrl
 import com.basuvaraj.domain.Session
 import com.basuvaraj.domain.Session.currentRoles
+import com.basuvaraj.domain.controller.DocumentTypeCtrl
+import com.basuvaraj.domain.controller.RoleCtrl
+import com.basuvaraj.domain.controller.TenantCtrl
+import com.basuvaraj.domain.controller.UserCtrl
 import io.javalin.Javalin
 import io.javalin.apibuilder.ApiBuilder.*
 import io.javalin.http.UnauthorizedResponse
@@ -55,24 +58,24 @@ fun main() {
                         }
                     }
                     path("/tenants") {
-                        get("", AdminCtrl.TenantCtrl::getAll)
-                        post("", AdminCtrl.TenantCtrl::save)
-                        delete("/{id}", AdminCtrl.TenantCtrl::delete)
+                        get("", TenantCtrl::getAll)
+                        post("", TenantCtrl::save)
+                        delete("/{id}", TenantCtrl::delete)
                     }
                     path("/roles") {
-                        get("", AdminCtrl.RoleCtrl::getAll)
-                        post("", AdminCtrl.RoleCtrl::save)
-                        delete("/{id}", AdminCtrl.RoleCtrl::delete)
+                        get("", RoleCtrl::getAll)
+                        post("", RoleCtrl::save)
+                        delete("/{id}", RoleCtrl::delete)
                     }
                     path("/users") {
-                        get("", AdminCtrl.UserCtrl::getAll)
-                        post("", AdminCtrl.UserCtrl::save)
-                        delete("/{id}", AdminCtrl.UserCtrl::delete)
+                        get("", UserCtrl::getAll)
+                        post("", UserCtrl::save)
+                        delete("/{id}", UserCtrl::delete)
                     }
                     path("/documentTypes") {
-                        get("", AdminCtrl.DocumentTypeCtrl::getAll)
-                        post("", AdminCtrl.DocumentTypeCtrl::save)
-                        delete("/{id}", AdminCtrl.DocumentTypeCtrl::delete)
+                        get("", DocumentTypeCtrl::getAll)
+                        post("", DocumentTypeCtrl::save)
+                        delete("/{id}", DocumentTypeCtrl::delete)
                     }
                 }
             }

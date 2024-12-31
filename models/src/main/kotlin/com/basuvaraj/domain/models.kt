@@ -1,5 +1,6 @@
 package com.basuvaraj.domain
 
+import com.basuvaraj.auto.Api
 import com.basuvaraj.auto.Dto
 import com.basuvaraj.auto.SkipDto
 import io.ebean.Model
@@ -79,6 +80,7 @@ open class BaseModel : SimpleBaseModel() {
 @Entity
 @Index(name = "uniq_doc_type", columnNames = ["name"], unique = true)
 @Dto
+@Api
 open class DocumentType : BaseModel() {
     var name: String = ""
     var description: String = ""
@@ -91,6 +93,7 @@ open class DocumentType : BaseModel() {
 
 @Entity
 @Dto
+@Api
 class Tenant : BaseModel() {
 
     var name: String = ""
@@ -121,6 +124,7 @@ open class BaseTenantModel : BaseModel() {
 @Table(name = "users")
 @Index(name = "unique_users", unique = true, columnNames = ["user_name"])
 @Dto
+@Api
 open class User : BaseModel() {
     var userName: String = ""
 
@@ -156,6 +160,7 @@ open class UserSession : SimpleBaseModel() {
 @Entity
 @Table(name = "roles")
 @Dto
+@Api
 open class Role : SimpleBaseModel() {
     @Index(unique = true)
     var name: String = ""
