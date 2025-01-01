@@ -57,22 +57,22 @@ fun main() {
                             throw UnauthorizedResponse("user does not have role role_admin")
                         }
                     }
-                    path("/tenants") {
+                    path("/tenant") {
                         get("", TenantCtrl::getAll)
                         post("", TenantCtrl::save)
                         delete("/{id}", TenantCtrl::delete)
                     }
-                    path("/roles") {
+                    path("/role") {
                         get("", RoleCtrl::getAll)
                         post("", RoleCtrl::save)
                         delete("/{id}", RoleCtrl::delete)
                     }
-                    path("/users") {
+                    path("/user") {
                         get("", UserCtrl::getAll)
                         post("", UserCtrl::save)
                         delete("/{id}", UserCtrl::delete)
                     }
-                    path("/documentTypes") {
+                    path("/documentType") {
                         get("", DocumentTypeCtrl::getAll)
                         post("", DocumentTypeCtrl::save)
                         delete("/{id}", DocumentTypeCtrl::delete)

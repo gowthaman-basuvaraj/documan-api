@@ -38,6 +38,8 @@ class GenerateApiProcessor : AbstractProcessor() {
             val kcm = KotlinClassMetadata.readLenient(md)
             val pkg = getPkgName(processingEnv.elementUtils, targetEntity)
             val simpleName = targetEntity.simpleName
+            val simpleNameLS =
+                simpleName.mapIndexed { index, c -> if (index == 0) "$c".lowercase() else c }.joinToString("")
             val fileName = "${simpleName}Ctrl"
             if (kcm is KotlinClassMetadata.Class) {
 
@@ -54,10 +56,13 @@ class GenerateApiProcessor : AbstractProcessor() {
                             buildAnnotationSpec(classNamed("OpenApi")) {
                                 addMember("summary = %S", "Save/Update a $simpleName")
                                 addMember("operationId = %S", "save$simpleName")
-                                addMember("path = %S", "/api/admin/$simpleName".lowercase())
+                                addMember("path = %S", "/api/admin/$simpleNameLS")
                                 addMember("tags = %L", "[\"$simpleName\"]")
                                 addMember("methods = %L", "[HttpMethod.POST]")
-                                addMember("responses = %L", "[OpenApiResponse(\"200\", [OpenApiContent(from = ${simpleName}Dto::class, mimeType = \"application/json\")])]")
+                                addMember(
+                                    "responses = %L",
+                                    "[OpenApiResponse(\"200\", [OpenApiContent(from = ${simpleName}Dto::class, mimeType = \"application/json\")])]"
+                                )
                             }
                         )
                         append(
@@ -89,10 +94,13 @@ class GenerateApiProcessor : AbstractProcessor() {
                             buildAnnotationSpec(classNamed("OpenApi")) {
                                 addMember("summary = %S", "Get all $simpleName")
                                 addMember("operationId = %S", "getAll$simpleName")
-                                addMember("path = %S", "/api/admin/$simpleName".lowercase())
+                                addMember("path = %S", "/api/admin/$simpleNameLS")
                                 addMember("tags = %L", "[\"$simpleName\"]")
                                 addMember("methods = %L", "[HttpMethod.GET]")
-                                addMember("responses = %L", "[OpenApiResponse(\"200\", [OpenApiContent(from = Array<${simpleName}Dto>::class, mimeType = \"application/json\")])]")
+                                addMember(
+                                    "responses = %L",
+                                    "[OpenApiResponse(\"200\", [OpenApiContent(from = Array<${simpleName}Dto>::class, mimeType = \"application/json\")])]"
+                                )
                             }
                         )
                         appendLine(
@@ -116,10 +124,14 @@ class GenerateApiProcessor : AbstractProcessor() {
                             buildAnnotationSpec(classNamed("OpenApi")) {
                                 addMember("summary = %S", "Delete a $simpleName")
                                 addMember("operationId = %S", "delete$simpleName")
-                                addMember("path = %S", "/api/admin/$simpleName".lowercase())
+                                addMember("path = %S", "/api/admin/$simpleNameLS/{id}")
                                 addMember("tags = %L", "[\"$simpleName\"]")
+                                addMember("pathParams = %L", "[OpenApiParam(name = \"id\", required = true)]")
                                 addMember("methods = %L", "[HttpMethod.DELETE]")
-                                addMember("responses = %L", "[OpenApiResponse(\"200\", [OpenApiContent(from = ${simpleName}Dto::class, mimeType = \"application/json\")])]")
+                                addMember(
+                                    "responses = %L",
+                                    "[OpenApiResponse(\"200\", [OpenApiContent(from = ${simpleName}Dto::class, mimeType = \"application/json\")])]"
+                                )
                             }
                         )
                         append(
