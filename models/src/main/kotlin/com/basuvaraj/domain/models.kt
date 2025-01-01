@@ -252,10 +252,12 @@ data class WorkflowStep(
 
 @Entity
 @Dto
+@Api
 class Workflow : BaseModel() {
     var name: String = ""
     var description: String = ""
 
+    @SkipDto
     @ManyToOne
     var tenant: Tenant? = null
 
