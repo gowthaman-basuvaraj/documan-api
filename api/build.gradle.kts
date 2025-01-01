@@ -11,8 +11,15 @@ repositories {
 dependencies {
     val openapi = "6.3.0"
 
-    kapt(project(":models"))
+
+    //openapi
+    implementation("io.javalin.community.openapi:javalin-openapi-plugin:$openapi") // for /openapi route with JSON scheme
+    implementation("io.javalin.community.openapi:javalin-swagger-plugin:$openapi") // for Swagger UI
+    implementation("io.javalin.community.openapi:javalin-redoc-plugin:$openapi") // for ReDoc UI
+    kapt("io.javalin.community.openapi:openapi-annotation-processor:$openapi")
+
     implementation(project(":models"))
+    kapt(project(":models"))
 
     implementation("io.javalin:javalin:6.3.0")
     //ebean
@@ -41,21 +48,11 @@ dependencies {
     implementation("ch.qos.logback:logback-classic:1.5.15")
     implementation("ch.qos.logback:logback-core:1.5.15")
 
-    //openapi
-    implementation("io.javalin.community.openapi:javalin-openapi-plugin:$openapi") // for /openapi route with JSON scheme
-    implementation("io.javalin.community.openapi:javalin-swagger-plugin:$openapi") // for Swagger UI
-    implementation("io.javalin.community.openapi:javalin-redoc-plugin:$openapi") // for ReDoc UI
-    kapt("io.javalin.community.openapi:openapi-annotation-processor:$openapi")
-
-    //config
-    implementation("net.cactusthorn.config:config-core:0.81")
-    implementation("net.cactusthorn.config:config-yaml:0.81")
-    kapt("net.cactusthorn.config:config-compiler:0.81")
 }
 
 kapt {
     sourceSets.getByName("main") {
-        java.srcDir("build/generated/source/kaptKotlin/main")
+        java.srcDir("../models/build/generated/source/kaptKotlin/main")
     }
 }
 tasks.test {
