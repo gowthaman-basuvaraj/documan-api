@@ -1,7 +1,7 @@
 plugins {
-    kotlin("jvm") version "2.1.0"
-    kotlin("kapt") version "2.1.0"
-    id("io.ebean") version "15.8.0"
+    alias(libs.plugins.ebean)
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.kapt)
 }
 
 group = "com.basuvaraj"
@@ -11,36 +11,27 @@ repositories {
     mavenCentral()
 }
 dependencies {
-    val openapi = "6.3.0"
 
-    implementation("io.javalin:javalin:6.3.0")
-    implementation("io.ebean:ebean:15.8.0")
-    implementation("org.bitbucket.b_c:jose4j:0.9.6")
+    implementation(libs.javalin.core)
+    implementation(libs.ebean.core)
+    implementation(libs.bitbuket.jose4j)
 
-    implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.16.+")
-    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.16.+")
+    implementation(libs.jackson.kotlin)
+    implementation(libs.jackson.jsr310)
 
-    implementation("org.bouncycastle:bcprov-jdk18on:1.79")
-    implementation("org.bouncycastle:bcpkix-jdk18on:1.79")
-    implementation("org.jetbrains.kotlin:kotlin-metadata-jvm:2.1.0")
-    implementation("org.jetbrains.kotlin:kotlin-reflect:2.1.0")
-    implementation("io.ebean:ebean:15.8.0")
-
-
+    implementation(libs.bouncycastle.bcprov)
+    implementation(libs.bouncycastle.bcpkix)
+    implementation(libs.kotlin.metadata)
+    implementation(libs.kotlin.reflect)
 
     //config
-    implementation("net.cactusthorn.config:config-core:0.81")
-    implementation("net.cactusthorn.config:config-yaml:0.81")
-    kapt("net.cactusthorn.config:config-compiler:0.81")
+    implementation(libs.config.core)
+    implementation(libs.config.yaml)
+    kapt(libs.config.compiler)
 
     implementation(project(":generate-dto"))
     kapt(project(":generate-dto"))
-    kapt("io.ebean:kotlin-querybean-generator:15.8.0")
+    kapt(libs.ebean.kotlin)
 
-    implementation("io.javalin.community.openapi:javalin-openapi-plugin:$openapi") // for /openapi route with JSON scheme
-    implementation("io.javalin.community.openapi:javalin-swagger-plugin:$openapi") // for Swagger UI
-    implementation("io.javalin.community.openapi:javalin-redoc-plugin:$openapi") // for ReDoc UI
-    kapt("io.javalin.community.openapi:openapi-annotation-processor:$openapi")
-
-
+    implementation(libs.javalin.openapi.plugin) // for /openapi route with JSON scheme
 }

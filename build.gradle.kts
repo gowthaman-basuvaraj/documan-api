@@ -1,7 +1,7 @@
 plugins {
     kotlin("jvm") version "2.1.0"
     kotlin("kapt") version "2.1.0"
-    id("io.ebean") version "15.8.0"
+    alias(libs.plugins.ebean)
 }
 
 group = "com.basuvaraj"
