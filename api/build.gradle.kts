@@ -60,7 +60,9 @@ dependencies {
 
 kapt {
     sourceSets.getByName("main") {
+        //this is for openapi annotation to process the generated controllers
         java.srcDir("../models/build/generated/source/kaptKotlin/main")
+        //this is for config annotation processor
         java.srcDir("../config/src/main")
     }
 }
