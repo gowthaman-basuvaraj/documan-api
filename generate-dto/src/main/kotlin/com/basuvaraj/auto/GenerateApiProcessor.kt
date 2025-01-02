@@ -59,6 +59,7 @@ class GenerateApiProcessor : AbstractProcessor() {
                                 addMember("path = %S", "/api/admin/$simpleNameLS")
                                 addMember("tags = %L", "[\"$simpleName\"]")
                                 addMember("methods = %L", "[HttpMethod.POST]")
+                                addMember("requestBody = %L", "OpenApiRequestBody(content = [OpenApiContent(${simpleName}Dto::class)])")
                                 addMember(
                                     "responses = %L",
                                     "[OpenApiResponse(\"200\", [OpenApiContent(from = ${simpleName}Dto::class, mimeType = \"application/json\")])]"
