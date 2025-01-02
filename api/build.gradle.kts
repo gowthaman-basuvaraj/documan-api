@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.ebean)
+    alias(libs.plugins.shadow)
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.kapt)
 }

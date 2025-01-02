@@ -31,7 +31,6 @@ dependencies {
 
     implementation(project(":generate-dto"))
     kapt(project(":generate-dto"))
-    kapt(libs.ebean.kotlin)
 
     implementation(libs.javalin.openapi.plugin) // for /openapi route with JSON scheme
 }
