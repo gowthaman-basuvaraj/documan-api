@@ -62,3 +62,13 @@ kotlin {
 ebean {
     debugLevel = 1
 }
+
+tasks {
+    jar {
+        manifest {
+            attributes(
+                "Main-Class" to "com.basuvaraj.MainKt"
+            )
+        }
+    }
+}
