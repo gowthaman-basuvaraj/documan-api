@@ -24,10 +24,19 @@ import java.io.FileInputStream
 fun main() {
     Class.forName("org.postgresql.Driver")
     val possibleFiles = listOf("./app.yaml", "/var/tmp/vatapp/app.yaml")
+    fun printValue(it: Map.Entry<String, Any>) {
+        if (it.value is Map<*, *>) {
+            (it.value as Map<String, Any>).entries.forEach {
+                printValue(it)
+            }
+        } else {
+            println("${it.key} = ${it.value}")
+        }
+    }
     possibleFiles.forEach { file ->
         val mapping = Yaml().load<Map<String, Any>>(FileInputStream(file))
         mapping.entries.forEach {
-            println("${it.key} = ${it.value}")
+            printValue(it)
         }
     }
     AppConfig.appConfig = ConfigFactory.builder()
