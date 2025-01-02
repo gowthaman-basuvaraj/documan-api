@@ -16,12 +16,15 @@ import io.javalin.openapi.plugin.OpenApiPlugin
 import io.javalin.openapi.plugin.redoc.ReDocPlugin
 import io.javalin.openapi.plugin.swagger.SwaggerPlugin
 import net.cactusthorn.config.core.factory.ConfigFactory
+import net.cactusthorn.config.core.loader.LoadStrategy
 
 fun main() {
     Class.forName("org.postgresql.Driver")
 
     AppConfig.appConfig = ConfigFactory.builder()
         .addSource("file:./app.yaml")
+        .addSource("file:./app.properties")
+        .setLoadStrategy(LoadStrategy.FIRST_KEYCASEINSENSITIVE)
         .build().create(AppConfig::class.java)
 
     val app = Javalin.create { cfg ->
