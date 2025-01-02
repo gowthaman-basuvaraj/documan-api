@@ -25,8 +25,8 @@ dependencies {
     implementation(libs.kotlin.reflect)
 
     implementation(project(":config"))
-    implementation(project(":generate-dto"))
-    kapt(project(":generate-dto"))
+    implementation(project(":generator"))
+    kapt(project(":generator"))
 
     implementation(libs.javalin.openapi.plugin) // for /openapi route with JSON scheme
 }
