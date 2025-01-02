@@ -54,6 +54,8 @@ dependencies {
     implementation(libs.logback.classic)
     implementation(libs.logback.core)
 
+    implementation("info.faljse:SDNotify:1.3")
+
 }
 
 kapt {

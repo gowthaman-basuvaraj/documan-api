@@ -8,6 +8,7 @@ import com.basuvaraj.domain.controller.DocumentTypeCtrl
 import com.basuvaraj.domain.controller.RoleCtrl
 import com.basuvaraj.domain.controller.TenantCtrl
 import com.basuvaraj.domain.controller.UserCtrl
+import info.faljse.SDNotify.SDNotify
 import io.javalin.Javalin
 import io.javalin.apibuilder.ApiBuilder.*
 import io.javalin.http.UnauthorizedResponse
@@ -108,6 +109,6 @@ fun main() {
             }
         }
     }
-
     app.start(7654)
+    SDNotify.sendNotify()
 }
