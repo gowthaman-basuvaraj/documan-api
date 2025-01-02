@@ -11,6 +11,10 @@ repositories {
 
 dependencies {
 
+
+    implementation(libs.config.core)
+    implementation(libs.config.yaml)
+
     //openapi
     implementation(libs.javalin.openapi.plugin) // for /openapi route with JSON scheme
     implementation(libs.javalin.swagger.plugin) // for Swagger UI
