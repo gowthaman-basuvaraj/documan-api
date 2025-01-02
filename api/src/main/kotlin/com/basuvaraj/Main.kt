@@ -11,7 +11,6 @@ import com.basuvaraj.domain.controller.UserCtrl
 import io.javalin.Javalin
 import io.javalin.apibuilder.ApiBuilder.*
 import io.javalin.http.UnauthorizedResponse
-import io.javalin.openapi.OpenApiInfo
 import io.javalin.openapi.plugin.OpenApiPlugin
 import io.javalin.openapi.plugin.redoc.ReDocPlugin
 import io.javalin.openapi.plugin.swagger.SwaggerPlugin
@@ -23,25 +22,35 @@ import java.io.FileInputStream
 
 fun main() {
     Class.forName("org.postgresql.Driver")
-    val yaml = Yaml()
-    val mapping = yaml.load<Map<String, Any>>(FileInputStream("/var/tmp/vatapp/app.yaml"))
-    mapping.entries.forEach {
-        println("${it.key} = ${it.value}")
+    val possibleFiles = listOf("./app.yaml", "/var/tmp/vatapp/app.yaml")
+    possibleFiles.forEach { file ->
+        val mapping = Yaml().load<Map<String, Any>>(FileInputStream(file))
+        mapping.entries.forEach {
+            println("${it.key} = ${it.value}")
+        }
     }
     AppConfig.appConfig = ConfigFactory.builder()
         .addLoader(UrlYAMLLoader::class.java)
-        .addSource("file:./app.yaml")
-        .addSource("file:/var/tmp/vatapp/app.yaml")
+        .apply {
+            possibleFiles.forEach {
+                addSource(it)
+            }
+        }
         .setLoadStrategy(LoadStrategy.FIRST_KEYCASEINSENSITIVE)
         .build().create(AppConfig::class.java)
 
     val app = Javalin.create { cfg ->
         cfg.registerPlugin(OpenApiPlugin { pluginConfig ->
             pluginConfig.withDefinitionConfiguration { version, definition ->
-                definition.withInfo { info: OpenApiInfo ->
-                    info.title = "Documan API"
-                }
+                definition
+                    .withInfo {
+                        it.title = "Documan API"
+                    }
+                    .withSecurity {
+                        it.withBearerAuth()
+                    }
             }
+
         })
         cfg.registerPlugin(SwaggerPlugin())
         cfg.registerPlugin(ReDocPlugin())

@@ -170,8 +170,6 @@ object Auth {
         )
     }
 
-    private val userToTenant = ConcurrentHashMap<String, String>()
-
     fun keys(ctx: Context) {
         ctx.json(Session.jwk())
     }
