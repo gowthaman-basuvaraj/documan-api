@@ -14,6 +14,7 @@ dependencies {
 
     implementation(libs.config.core)
     implementation(libs.config.yaml)
+    implementation(libs.config.json)
     kapt(libs.config.compiler)
 
     //openapi

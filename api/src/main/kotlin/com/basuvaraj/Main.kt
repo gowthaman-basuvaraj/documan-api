@@ -17,11 +17,19 @@ import io.javalin.openapi.plugin.redoc.ReDocPlugin
 import io.javalin.openapi.plugin.swagger.SwaggerPlugin
 import net.cactusthorn.config.core.factory.ConfigFactory
 import net.cactusthorn.config.core.loader.LoadStrategy
+import net.cactusthorn.config.extras.yaml.UrlYAMLLoader
+import org.yaml.snakeyaml.Yaml
+import java.io.FileInputStream
 
 fun main() {
     Class.forName("org.postgresql.Driver")
-
+    val yaml = Yaml()
+    val mapping = yaml.load<Map<String, Any>>(FileInputStream("/var/tmp/vatapp/app.yaml"))
+    mapping.entries.forEach {
+        println("${it.key} = ${it.value}")
+    }
     AppConfig.appConfig = ConfigFactory.builder()
+        .addLoader(UrlYAMLLoader::class.java)
         .addSource("file:./app.yaml")
         .addSource("file:/var/tmp/vatapp/app.yaml")
         .setLoadStrategy(LoadStrategy.FIRST_KEYCASEINSENSITIVE)

@@ -24,10 +24,6 @@ dependencies {
     implementation(libs.kotlin.metadata)
     implementation(libs.kotlin.reflect)
 
-    //config
-    implementation(libs.config.core)
-    implementation(libs.config.yaml)
-
     implementation(project(":config"))
     implementation(project(":generate-dto"))
     kapt(project(":generate-dto"))

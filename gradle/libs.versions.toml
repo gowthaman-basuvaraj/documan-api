@@ -30,6 +30,7 @@ apache-poi-ooxml = { group = "org.apache.poi", name = "poi-ooxml", version.ref =
 ebean-kotlin = { group = "io.ebean", name = "kotlin-querybean-generator", version.ref = "ebean" }
 config-core = { group = "net.cactusthorn.config", name = "config-core", version.ref = "config" }
 config-yaml = { group = "net.cactusthorn.config", name = "config-yaml", version.ref = "config" }
+config-json = { group = "net.cactusthorn.config", name = "config-json", version.ref = "config" }
 config-compiler = { group = "net.cactusthorn.config", name = "config-compiler", version.ref = "config" }
 kotlin-poet = { group = "com.squareup", name = "kotlinpoet", version.ref = "kotlin-poet" }
 kotlin-poet-metadata = { group = "com.squareup", name = "kotlinpoet-metadata", version.ref = "kotlin-poet" }
