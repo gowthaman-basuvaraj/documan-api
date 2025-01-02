@@ -33,7 +33,7 @@ fun main() {
         .addLoader(UrlYAMLLoader::class.java)
         .apply {
             possibleFiles.forEach {
-                addSource(it)
+                addSource("file:${it}")
             }
         }
         .setLoadStrategy(LoadStrategy.FIRST_KEYCASEINSENSITIVE)
