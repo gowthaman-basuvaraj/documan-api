@@ -23,7 +23,7 @@ fun main() {
 
     AppConfig.appConfig = ConfigFactory.builder()
         .addSource("file:./app.yaml")
-        .addSource("file:./app.properties")
+        .addSource("file:/var/tmp/vatapp/app.yaml")
         .setLoadStrategy(LoadStrategy.FIRST_KEYCASEINSENSITIVE)
         .build().create(AppConfig::class.java)
 

@@ -128,6 +128,7 @@ object Auth {
     private fun getAuthEndpoint(): AuthEndpoint {
         return authCache.computeIfAbsent("AUTH") {
             val wellKnown = "${appConfig.iamUrl()}/realms/${appConfig.iamRealm()}/.well-known/openid-configuration"
+            logger.warn("wellKnown = $wellKnown")
             val client = HttpClient.newHttpClient()
 
             val req = HttpRequest.newBuilder().uri(URI.create(wellKnown)).GET().build()
