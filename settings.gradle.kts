@@ -4,5 +4,6 @@ plugins {
 rootProject.name = "documan2"
 include("api")
 include("models")
+include("config")
 include("generate-dto")
 

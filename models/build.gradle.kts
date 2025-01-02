@@ -27,8 +27,8 @@ dependencies {
     //config
     implementation(libs.config.core)
     implementation(libs.config.yaml)
-    kapt(libs.config.compiler)
 
+    implementation(project(":config"))
     implementation(project(":generate-dto"))
     kapt(project(":generate-dto"))
 

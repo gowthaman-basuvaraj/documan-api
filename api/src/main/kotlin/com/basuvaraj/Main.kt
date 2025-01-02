@@ -1,6 +1,7 @@
 package com.basuvaraj
 
 import com.basuvaraj.auth.Auth
+import com.basuvaraj.config.AppConfig
 import com.basuvaraj.domain.Session
 import com.basuvaraj.domain.Session.currentRoles
 import com.basuvaraj.domain.controller.DocumentTypeCtrl
@@ -14,14 +15,20 @@ import io.javalin.openapi.OpenApiInfo
 import io.javalin.openapi.plugin.OpenApiPlugin
 import io.javalin.openapi.plugin.redoc.ReDocPlugin
 import io.javalin.openapi.plugin.swagger.SwaggerPlugin
+import net.cactusthorn.config.core.factory.ConfigFactory
 
 fun main() {
     Class.forName("org.postgresql.Driver")
+
+    AppConfig.appConfig = ConfigFactory.builder()
+        .addSource("file:./app.yaml")
+        .build().create(AppConfig::class.java)
+
     val app = Javalin.create { cfg ->
         cfg.registerPlugin(OpenApiPlugin { pluginConfig ->
             pluginConfig.withDefinitionConfiguration { version, definition ->
                 definition.withInfo { info: OpenApiInfo ->
-                    info.title = "Documan API v$version"
+                    info.title = "Documan API"
                 }
             }
         })

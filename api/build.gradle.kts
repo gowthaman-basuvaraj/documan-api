@@ -14,6 +14,7 @@ dependencies {
 
     implementation(libs.config.core)
     implementation(libs.config.yaml)
+    kapt(libs.config.compiler)
 
     //openapi
     implementation(libs.javalin.openapi.plugin) // for /openapi route with JSON scheme
@@ -21,6 +22,7 @@ dependencies {
     implementation(libs.javalin.redoc.plugin) // for ReDoc UI
     kapt(libs.javalin.openapi.apt)
 
+    implementation(project(":config"))
     implementation(project(":models"))
     kapt(project(":models"))
 
@@ -56,6 +58,7 @@ dependencies {
 kapt {
     sourceSets.getByName("main") {
         java.srcDir("../models/build/generated/source/kaptKotlin/main")
+        java.srcDir("../config/src/main")
     }
 }
 tasks.test {
