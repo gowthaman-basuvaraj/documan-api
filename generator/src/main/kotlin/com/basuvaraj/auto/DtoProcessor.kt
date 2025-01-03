@@ -100,9 +100,17 @@ class DtoProcessor : AbstractProcessor() {
                                             )
                                         } else {
                                             addParameter(
-                                                varName,
-                                                varType.asTypeName().javaToKotlinType()
-                                                    .copy(nullable = checkNullable(kcm, variableElement))
+                                                ParameterSpec.builder(
+                                                    varName,
+                                                    varType.asTypeName().javaToKotlinType()
+                                                        .copy(nullable = checkNullable(kcm, variableElement))
+                                                )
+                                                    .apply {
+                                                        if (varName == "id") {
+                                                            defaultValue("0")
+                                                        }
+                                                    }
+                                                    .build()
                                             )
                                         }
 
@@ -125,11 +133,14 @@ class DtoProcessor : AbstractProcessor() {
                                             )
                                         } else {
                                             addProperty(
-                                                PropertySpec.builder(
-                                                    varName,
-                                                    varType.javaToKotlinType()
-                                                        .copy(nullable = checkNullable(kcm, variableElement))
-                                                ).initializer(varName).build()
+                                                PropertySpec
+                                                    .builder(
+                                                        varName,
+                                                        varType.javaToKotlinType()
+                                                            .copy(nullable = checkNullable(kcm, variableElement))
+                                                    )
+                                                    .initializer(varName)
+                                                    .build()
                                             )
                                         }
 
@@ -155,6 +166,9 @@ class DtoProcessor : AbstractProcessor() {
                                             val type = className.simpleName
                                             addStatement("this.${ve.simpleName} = dto.${ve.simpleName}.to${type}()")
                                         } else {
+                                            if (ve.simpleName.toString() == "id") {
+                                                addStatement("if (dto.${ve.simpleName} != 0L)")
+                                            }
                                             addStatement("this.${ve.simpleName} = dto.${ve.simpleName}")
                                         }
                                     }
