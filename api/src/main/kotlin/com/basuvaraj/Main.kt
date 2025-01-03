@@ -42,6 +42,11 @@ fun main() {
         cfg.registerPlugin(SwaggerPlugin())
         cfg.registerPlugin(ReDocPlugin())
         cfg.http.brotliAndGzipCompression()
+        cfg.bundledPlugins.enableCors { cors ->
+            cors.addRule {
+                it.anyHost()
+            }
+        }
         cfg.router.apiBuilder {
             path("/auth") {
                 get("/init", Auth::init)
