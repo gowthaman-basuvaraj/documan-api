@@ -1,8 +1,6 @@
 package com.basuvaraj.domain
 
-import com.basuvaraj.auto.Api
-import com.basuvaraj.auto.Dto
-import com.basuvaraj.auto.SkipDto
+import com.basuvaraj.auto.*
 import io.ebean.Model
 import io.ebean.annotation.*
 import io.ebean.annotation.Index
@@ -80,7 +78,7 @@ open class BaseModel : SimpleBaseModel() {
 @Entity
 @Index(name = "uniq_doc_type", columnNames = ["name"], unique = true)
 @Dto
-@Api
+@Api(paths = [Path("/api/admin/documentType")])
 open class DocumentType : BaseModel() {
     var name: String = ""
     var description: String = ""
@@ -93,7 +91,7 @@ open class DocumentType : BaseModel() {
 
 @Entity
 @Dto
-@Api
+@Api(paths = [Path(path = "/api/admin/tenant")])
 class Tenant : BaseModel() {
 
     var name: String = ""
@@ -124,7 +122,7 @@ open class BaseTenantModel : BaseModel() {
 @Table(name = "users")
 @Index(name = "unique_users", unique = true, columnNames = ["user_name"])
 @Dto
-@Api
+@Api(paths = [Path("/api/admin/user"), Path("/api/tenant/user", "Tenant User", "UserDto")])
 open class User : BaseModel() {
     var userName: String = ""
 
@@ -160,7 +158,7 @@ open class UserSession : SimpleBaseModel() {
 @Entity
 @Table(name = "roles")
 @Dto
-@Api
+@Api(paths = [Path("/api/admin/role")])
 open class Role : SimpleBaseModel() {
     @Index(unique = true)
     var name: String = ""
@@ -189,6 +187,7 @@ open class KeycloakCommunication : SimpleBaseModel() {
 
 @Entity
 @Dto
+@Api(paths = [Path("/api/tenant/customer")])
 class Customer : BaseTenantModel() {
     var name: String = ""
 
@@ -211,6 +210,7 @@ class Customer : BaseTenantModel() {
 
 @Entity
 @Dto
+@Api(paths = [Path("/api/tenant/person", name = "Customer Contact")])
 class CustomerPerson : BaseTenantModel() {
     @ManyToOne
     var customer: Customer? = null
@@ -224,6 +224,7 @@ class CustomerPerson : BaseTenantModel() {
 
 @Entity
 @Dto
+@Api(paths = [Path("/api/tenant/document")])
 open class Document : BaseTenantModel() {
     var name: String = ""
     var url: String = ""
@@ -251,8 +252,12 @@ data class WorkflowStep(
 )
 
 @Entity
-@Dto
-@Api
+@Dto([ExtraDto("TenantWorkflowDto", ["tenant"])])
+@Api(
+    paths = [
+        Path(path = "/api/admin/workflow", name = "System Workflow"),
+        Path(path = "/api/tenant/workflow", name = "Tenant Workflow", dto = "TenantWorkflowDto")]
+)
 class Workflow : BaseModel() {
     var name: String = ""
     var description: String = ""
@@ -286,6 +291,7 @@ data class WorkflowDetails(
 
 @Entity
 @Dto
+@Api(paths = [Path(path = "/api/tenant/task", name = "Task")])
 class WorkflowInstance : BaseTenantModel() {
     @ManyToOne
     var workflow: Workflow? = null
