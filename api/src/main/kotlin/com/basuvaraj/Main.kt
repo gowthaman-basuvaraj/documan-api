@@ -18,34 +18,13 @@ import io.javalin.openapi.plugin.swagger.SwaggerPlugin
 import net.cactusthorn.config.core.factory.ConfigFactory
 import net.cactusthorn.config.core.loader.LoadStrategy
 import net.cactusthorn.config.extras.yaml.UrlYAMLLoader
-import org.yaml.snakeyaml.Yaml
-import java.io.FileInputStream
 
 fun main() {
     Class.forName("org.postgresql.Driver")
-    val possibleFiles = listOf("./app.yaml", "/var/tmp/vatapp/app.yaml")
-    fun printValue(it: Map.Entry<String, Any>) {
-        if (it.value is Map<*, *>) {
-            (it.value as Map<String, Any>).entries.forEach {
-                printValue(it)
-            }
-        } else {
-            println("${it.key} = ${it.value}")
-        }
-    }
-    possibleFiles.forEach { file ->
-        val mapping = Yaml().load<Map<String, Any>>(FileInputStream(file))
-        mapping.entries.forEach {
-            printValue(it)
-        }
-    }
+    val possibleFiles = listOf("file:./app.yaml", "file:/var/tmp/vatapp/app.yaml")
     AppConfig.appConfig = ConfigFactory.builder()
         .addLoader(UrlYAMLLoader::class.java)
-        .apply {
-            possibleFiles.forEach {
-                addSource("file:${it}")
-            }
-        }
+        .addSource(*possibleFiles.toTypedArray())
         .setLoadStrategy(LoadStrategy.FIRST_KEYCASEINSENSITIVE)
         .build().create(AppConfig::class.java)
 

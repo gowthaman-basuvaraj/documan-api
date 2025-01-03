@@ -4,8 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.kapt)
 }
 
-group = "com.basuvaraj"
-version = "1.0-SNAPSHOT"
+
 
 repositories {
     mavenCentral()
