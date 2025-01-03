@@ -16,4 +16,5 @@ dependencies {
     implementation(libs.kotlin.poet)
     implementation(libs.kotlin.poet.metadata)
     implementation (libs.google.auto)
+    implementation(libs.jakarta.persistence.api)
 }
