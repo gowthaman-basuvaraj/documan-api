@@ -4,10 +4,8 @@ import com.basuvaraj.auth.Auth
 import com.basuvaraj.config.AppConfig
 import com.basuvaraj.domain.Session
 import com.basuvaraj.domain.Session.currentRoles
-import com.basuvaraj.domain.controller.DocumentTypeCtrl
-import com.basuvaraj.domain.controller.RoleCtrl
-import com.basuvaraj.domain.controller.TenantCtrl
-import com.basuvaraj.domain.controller.UserCtrl
+import com.basuvaraj.domain.Session.currentTenant
+import com.basuvaraj.domain.controller.*
 import info.faljse.SDNotify.SDNotify
 import io.javalin.Javalin
 import io.javalin.apibuilder.ApiBuilder.*
@@ -67,6 +65,36 @@ fun main() {
                         throw UnauthorizedResponse("unable to validate auth-token")
                     }
                 }
+                path("/tenant") {
+                    before {
+                        if (!currentRoles().contains("ROLE_TENANT_ADMIN") && !currentRoles().contains("ROLE_TENANT_USER")) {
+                            throw UnauthorizedResponse("user does not have role ROLE_TENANT_ADMIN/ROLE_TENANT_USER")
+                        }
+                        if (currentTenant() == null) {
+                            throw UnauthorizedResponse("user does not belong to a tenant")
+                        }
+                    }
+                    path("/user") {
+                        get("", TenantUserCtrl::getAll)
+                        post("", TenantUserCtrl::save)
+                        delete("/{id}", TenantUserCtrl::delete)
+                    }
+                    path("/customer") {
+                        get("", CustomerCtrl::getAll)
+                        post("", CustomerCtrl::save)
+                        delete("/{id}", CustomerCtrl::delete)
+                    }
+                    path("/person") {
+                        get("", CustomerContactCtrl::getAll)
+                        post("", CustomerContactCtrl::save)
+                        delete("/{id}", CustomerContactCtrl::delete)
+                    }
+                    path("/document") {
+                        get("", DocumentCtrl::getAll)
+                        post("", DocumentCtrl::save)
+                        delete("/{id}", DocumentCtrl::delete)
+                    }
+                }
                 path("/admin") {
                     before {
                         if (!currentRoles().contains("ROLE_ADMIN")) {
@@ -92,6 +120,11 @@ fun main() {
                         get("", DocumentTypeCtrl::getAll)
                         post("", DocumentTypeCtrl::save)
                         delete("/{id}", DocumentTypeCtrl::delete)
+                    }
+                    path("/workflow") {
+                        get("", SystemWorkflowCtrl::getAll)
+                        post("", SystemWorkflowCtrl::save)
+                        delete("", SystemWorkflowCtrl::delete)
                     }
                 }
             }

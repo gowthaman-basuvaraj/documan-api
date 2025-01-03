@@ -34,7 +34,8 @@ class ApiProcessor : AbstractProcessor() {
             if (kcm is KotlinClassMetadata.Class) {
                 val clsName = targetEntity.simpleName.toString()
                 api.paths.forEach { path ->
-                    val simpleName = path.name.ifEmpty { clsName }.replace(" ", "")
+                    val entityName = path.name.ifEmpty { clsName }
+                    val simpleName = entityName.replace(" ", "")
                     val fileName = "${simpleName}Ctrl"
                     val dtoName = path.dto.ifEmpty {
                         "${clsName}Dto"
@@ -51,7 +52,7 @@ class ApiProcessor : AbstractProcessor() {
                             )
                             annotations.add(
                                 buildAnnotationSpec(classNamed("OpenApi")) {
-                                    addMember("summary = %S", "Save/Update a ${path.name}")
+                                    addMember("summary = %S", "Save/Update a $entityName")
                                     addMember("operationId = %S", "save$simpleName")
                                     addMember("path = %S", path.path)
                                     addMember("tags = %L", "[\"$simpleName\"]")
@@ -93,7 +94,7 @@ class ApiProcessor : AbstractProcessor() {
                             )
                             annotations.add(
                                 buildAnnotationSpec(classNamed("OpenApi")) {
-                                    addMember("summary = %S", "Get all ${path.name}")
+                                    addMember("summary = %S", "Get all $entityName")
                                     addMember("operationId = %S", "getAll$simpleName")
                                     addMember("path = %S", path.path)
                                     addMember("tags = %L", "[\"$simpleName\"]")
@@ -123,7 +124,7 @@ class ApiProcessor : AbstractProcessor() {
 
                             annotations.add(
                                 buildAnnotationSpec(classNamed("OpenApi")) {
-                                    addMember("summary = %S", "Delete a ${path.name}")
+                                    addMember("summary = %S", "Delete a $entityName")
                                     addMember("operationId = %S", "delete$simpleName")
                                     addMember("path = %S", "${path.path}/{id}")
                                     addMember("tags = %L", "[\"$simpleName\"]")

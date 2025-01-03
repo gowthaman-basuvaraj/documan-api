@@ -154,7 +154,7 @@ object Auth {
         //  Validate the JWT and process it to the Claims
         val jwtClaims = if (skipValidate) jwtConsumerSkipValidate.process(authToken) else jwtConsumer.process(authToken)
         val userId = jwtClaims.jwtClaims.claimsMap["preferred_username"] as String
-        val tenant = jwtClaims.jwtClaims.claimsMap["tenant"] as Long
+        val tenant = jwtClaims.jwtClaims.claimsMap["tenant"] as Long?
         val customer = jwtClaims.jwtClaims.claimsMap["customer"] as Long?
         val roles = ((jwtClaims.jwtClaims.claimsMap["realm_access"] as Map<*, *>)["roles"]) as List<*>
         val date = Date(jwtClaims.jwtClaims.expirationTime.valueInMillis)
