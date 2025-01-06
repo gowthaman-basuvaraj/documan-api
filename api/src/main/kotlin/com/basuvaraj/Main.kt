@@ -18,7 +18,9 @@ import io.javalin.openapi.plugin.swagger.SwaggerPlugin
 import net.cactusthorn.config.core.factory.ConfigFactory
 import net.cactusthorn.config.core.loader.LoadStrategy
 import net.cactusthorn.config.extras.yaml.UrlYAMLLoader
+import org.slf4j.LoggerFactory
 
+private val logger = LoggerFactory.getLogger("Main")
 fun main() {
     Class.forName("org.postgresql.Driver")
     val possibleFiles = listOf("file:./app.yaml", "file:/var/tmp/vatapp/app.yaml")
@@ -72,6 +74,7 @@ fun main() {
                         )
 
                     } catch (e: Exception) {
+                        logger.warn("exception in validating authToken", e)
                         throw UnauthorizedResponse("unable to validate auth-token")
                     }
                 }
