@@ -9,7 +9,9 @@ import com.basuvaraj.domain.controller.*
 import info.faljse.SDNotify.SDNotify
 import io.javalin.Javalin
 import io.javalin.apibuilder.ApiBuilder.*
+import io.javalin.http.HandlerType
 import io.javalin.http.UnauthorizedResponse
+import io.javalin.openapi.HttpMethod
 import io.javalin.openapi.plugin.OpenApiPlugin
 import io.javalin.openapi.plugin.redoc.ReDocPlugin
 import io.javalin.openapi.plugin.swagger.SwaggerPlugin
@@ -56,6 +58,9 @@ fun main() {
             }
             path("/api") {
                 before {
+                    if (it.method() == HandlerType.OPTIONS) {
+                        return@before
+                    }
                     try {
                         val authToken = it.header("authorization")
                             ?.replace("bearer", "", ignoreCase = true)
@@ -72,6 +77,10 @@ fun main() {
                 }
                 path("/tenant") {
                     before {
+
+                        if (it.method() == HandlerType.OPTIONS) {
+                            return@before
+                        }
                         if (!currentRoles().contains("ROLE_TENANT_ADMIN") && !currentRoles().contains("ROLE_TENANT_USER")) {
                             throw UnauthorizedResponse("user does not have role ROLE_TENANT_ADMIN/ROLE_TENANT_USER")
                         }
@@ -102,6 +111,10 @@ fun main() {
                 }
                 path("/admin") {
                     before {
+
+                        if (it.method() == HandlerType.OPTIONS) {
+                            return@before
+                        }
                         if (!currentRoles().contains("ROLE_ADMIN")) {
                             throw UnauthorizedResponse("user does not have role role_admin")
                         }
