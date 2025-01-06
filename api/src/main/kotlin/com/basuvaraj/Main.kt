@@ -78,7 +78,7 @@ fun main() {
 
                     } catch (e: Exception) {
                         logger.warn("exception in validating authToken", e)
-                        throw UnauthorizedResponse("unable to validate auth-token")
+                        throw UnauthorizedResponse("unable to validate auth-token, it's either invalid or expired")
                     }
                 }
                 path("/tenant") {
