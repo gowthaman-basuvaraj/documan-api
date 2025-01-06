@@ -5,12 +5,14 @@ import com.basuvaraj.config.AppConfig
 import com.basuvaraj.domain.Session
 import com.basuvaraj.domain.Session.currentRoles
 import com.basuvaraj.domain.Session.currentTenant
+import com.basuvaraj.domain.Session.om
 import com.basuvaraj.domain.controller.*
 import info.faljse.SDNotify.SDNotify
 import io.javalin.Javalin
 import io.javalin.apibuilder.ApiBuilder.*
 import io.javalin.http.HandlerType
 import io.javalin.http.UnauthorizedResponse
+import io.javalin.json.JavalinJackson
 import io.javalin.openapi.HttpMethod
 import io.javalin.openapi.plugin.OpenApiPlugin
 import io.javalin.openapi.plugin.redoc.ReDocPlugin
@@ -43,6 +45,7 @@ fun main() {
             }
 
         })
+        cfg.jsonMapper(JavalinJackson(om))
         cfg.registerPlugin(SwaggerPlugin())
         cfg.registerPlugin(ReDocPlugin())
         cfg.http.brotliAndGzipCompression()
