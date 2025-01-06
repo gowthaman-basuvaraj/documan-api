@@ -8,12 +8,12 @@ import com.basuvaraj.domain.Session.currentTenant
 import com.basuvaraj.domain.Session.om
 import com.basuvaraj.domain.controller.*
 import info.faljse.SDNotify.SDNotify
+import io.ebean.DuplicateKeyException
 import io.javalin.Javalin
 import io.javalin.apibuilder.ApiBuilder.*
 import io.javalin.http.HandlerType
 import io.javalin.http.UnauthorizedResponse
 import io.javalin.json.JavalinJackson
-import io.javalin.openapi.HttpMethod
 import io.javalin.openapi.plugin.OpenApiPlugin
 import io.javalin.openapi.plugin.redoc.ReDocPlugin
 import io.javalin.openapi.plugin.swagger.SwaggerPlugin
@@ -154,6 +154,7 @@ fun main() {
             }
         }
     }
+    app.exception(DuplicateKeyException::class.java) { _, ctx -> ctx.status(400).json(mapOf("status" to false, "message" to "An Object of same name/id exists")) }
     app.start(7654)
     SDNotify.sendNotify()
 }
