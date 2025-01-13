@@ -245,7 +245,7 @@ data class WorkflowDocs(
 )
 
 data class WorkflowStep(
-    var idx: Index,
+    var idx: Int,
     var name: String,
     var description: String,
     var requiredDocs: List<WorkflowDocs>
