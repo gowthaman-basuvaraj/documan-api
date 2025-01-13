@@ -157,4 +157,5 @@ fun main() {
     app.exception(DuplicateKeyException::class.java) { _, ctx -> ctx.status(400).json(mapOf("status" to false, "message" to "An Object of same name/id exists")) }
     app.start(7654)
     SDNotify.sendNotify()
+    logger.warn("App Started v1.1")
 }
