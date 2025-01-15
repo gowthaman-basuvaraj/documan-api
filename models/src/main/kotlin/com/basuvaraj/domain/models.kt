@@ -122,7 +122,12 @@ open class BaseTenantModel : BaseModel() {
 @Table(name = "users")
 @Index(name = "unique_users", unique = true, columnNames = ["user_name"])
 @Dto
-@Api(paths = [Path("/api/admin/user"), Path("/api/tenant/user", "Tenant User", "UserDto")])
+@Api(paths = [
+    Path("/api/admin/user"),
+    Path("/api/tenant/user", "Tenant User", "UserDto",
+        "where().eq(\"tenantId\", Session.currentTenant()!!)",
+        "this.tenantId = Session.currentTenant()")
+])
 open class User : BaseModel() {
     var userName: String = ""
 

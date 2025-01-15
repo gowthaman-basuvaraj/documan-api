@@ -73,11 +73,13 @@ class ApiProcessor : AbstractProcessor() {
             |if (t.id == 0L) {
             |    database.save($clsName().apply {
             |        from$dtoName(t)
+            |        ${path.saveQuery}
             |    })
             |} else {
             |    database.update(
             |        database.find($clsName::class.java, t.id)?.apply {
             |            from$dtoName(t)
+            |            ${path.saveQuery}
             |        } ?: throw NotFoundResponse()
             |    )
             |}
@@ -108,7 +110,11 @@ class ApiProcessor : AbstractProcessor() {
                             appendLine(
                                 """
                             |ctx.json(
-                            |database.find($clsName::class.java).findList().map { it.to$dtoName() }
+                            |database.find($clsName::class.java)
+                            |.apply {
+                            |   ${path.getAllQuery}
+                            |}
+                            |.findList().map { it.to$dtoName() }
                             |)
                         """.trimMargin()
                             )
