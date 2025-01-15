@@ -9,6 +9,10 @@ repositories {
 }
 dependencies {
     kapt (libs.google.auto)
+    implementation(project(":config"))
+
+    implementation(libs.jackson.kotlin)
+    implementation(libs.jackson.jsr310)
     implementation(libs.javalin.core)
     implementation(libs.kotlin.poet.dsl)
     implementation(libs.kotlin.metadata)

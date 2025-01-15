@@ -1,5 +1,6 @@
 package com.basuvaraj.auto
 
+import com.basuvaraj.config.auto.DbOp
 import com.google.auto.service.AutoService
 import com.hanggrian.kotlinpoet.buildAnnotationSpec
 import com.hanggrian.kotlinpoet.buildFunSpec
@@ -99,6 +100,7 @@ class ApiProcessor : AbstractProcessor() {
                                     addMember("summary = %S", "Get all $entityName")
                                     addMember("operationId = %S", "getAll$simpleName")
                                     addMember("path = %S", path.path)
+                                    addMember("queryParams = %L", "[OpenApiParam(\"orderBy\", example = \"createdAt\"), OpenApiParam(\"q\", type = Map::class, example = \"{\\\"createdAt\\\": {\\\"op\\\":\\\"LT\\\", \\\"value\\\":\\\"2024-01-01\\\"}, \\\"createdBy\\\": {\\\"op\\\":\\\"EQ\\\", \\\"value\\\":\\\"admin\\\"}}\\\"\"  )]")
                                     addMember("tags = %L", "[\"$simpleName\"]")
                                     addMember("methods = %L", "[HttpMethod.GET]")
                                     addMember(
@@ -107,14 +109,24 @@ class ApiProcessor : AbstractProcessor() {
                                     )
                                 }
                             )
+                            val queryFiltersFromAnnotation = path.getAllQuery.filters.joinToString("\n") {
+                                ".${it.op.dbOps}(\"${it.col}\", ${it.value})"
+                            }
                             appendLine(
                                 """
+                            |val orderBy = ctx.queryParam("orderBy") ?: "createdAt"
+                            |val q = ctx.queryParam("q") ?: "{}"
+                            |val x = om.readValue<Map<String,DbFilter>>(q)
                             |ctx.json(
                             |database.find($clsName::class.java)
                             |.apply {
-                            |   ${path.getAllQuery}
+                            |   val w = this.where()
+                            |   $queryFiltersFromAnnotation
+                            |   applyFilter(w, x)
                             |}
-                            |.findList().map { it.to$dtoName() }
+                            |.orderBy(orderBy)
+                            |.findList()
+                            |.map { it.to$dtoName() }
                             |)
                         """.trimMargin()
                             )
@@ -169,6 +181,10 @@ class ApiProcessor : AbstractProcessor() {
                         |import io.javalin.http.*
                         |import $pkg.*
                         |import com.basuvaraj.domain.Session.database
+                        |import com.basuvaraj.domain.Session.om
+                        |import com.basuvaraj.domain.Session.applyFilter
+                        |import com.fasterxml.jackson.module.kotlin.readValue
+                        |import com.basuvaraj.config.auto.*
                         |import com.basuvaraj.domain.dto.*
                         |import io.javalin.openapi.*
                         |

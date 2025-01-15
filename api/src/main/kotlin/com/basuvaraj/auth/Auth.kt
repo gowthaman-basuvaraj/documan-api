@@ -14,6 +14,7 @@ import io.javalin.http.ContentType
 import io.javalin.http.Context
 import io.javalin.http.UnauthorizedResponse
 import org.jose4j.jwk.HttpsJwks
+import org.jose4j.jwt.consumer.JwtConsumer
 import org.jose4j.jwt.consumer.JwtConsumerBuilder
 import org.jose4j.keys.resolvers.HttpsJwksVerificationKeyResolver
 import org.slf4j.LoggerFactory
@@ -139,15 +140,18 @@ object Auth {
         }
     }
 
-    private val jwtConsumer =
+    private val jwtConsumer: JwtConsumer by lazy {
+
         JwtConsumerBuilder().setRequireExpirationTime().setAllowedClockSkewInSeconds(30).setRequireSubject()
             .setExpectedAudience("account")
             .setExpectedIssuer(getAuthEndpoint().issuer)
             .setVerificationKeyResolver(HttpsJwksVerificationKeyResolver(HttpsJwks(getAuthEndpoint().jwksUri))).build()
+    }
 
-    private val jwtConsumerSkipValidate =
+    private val jwtConsumerSkipValidate : JwtConsumer by lazy {
         JwtConsumerBuilder().setSkipAllValidators()
             .setVerificationKeyResolver(HttpsJwksVerificationKeyResolver(HttpsJwks(getAuthEndpoint().jwksUri))).build()
+    }
 
     fun validateAuthToken(authToken: String, skipValidate: Boolean = false): AuthUser {
 

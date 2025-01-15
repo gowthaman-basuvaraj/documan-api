@@ -2,11 +2,14 @@ package com.basuvaraj.domain
 
 import com.basuvaraj.auth.AuthUser
 import com.basuvaraj.config.AppConfig.Companion.appConfig
+import com.basuvaraj.config.auto.DbFilter
+import com.basuvaraj.config.auto.DbOp
 import com.fasterxml.jackson.databind.DeserializationFeature
 import com.fasterxml.jackson.databind.SerializationFeature
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import io.ebean.Database
 import io.ebean.DatabaseFactory
+import io.ebean.ExpressionList
 import io.ebean.config.CurrentTenantProvider
 import io.ebean.config.CurrentUserProvider
 import io.ebean.config.DatabaseConfig
@@ -30,7 +33,6 @@ import java.security.spec.PKCS8EncodedKeySpec
 import java.security.spec.X509EncodedKeySpec
 import java.time.LocalDateTime
 
-
 object Session {
     private val KEY_ID = "${appConfig.appName()}-KEY"
     private val logger = LoggerFactory.getLogger("session")
@@ -38,6 +40,21 @@ object Session {
         override fun initialValue(): AuthUser {
             return AuthUser("", null, emptyList(), "", LocalDateTime.now(), emptyList(), null)
         }
+    }
+
+    fun applyFilter(w: ExpressionList<*>, x: Map<String, DbFilter>) {
+        x.entries.forEach { entry ->
+            when (entry.value.op) {
+                DbOp.EQ -> w.eq(entry.key, entry.value)
+                DbOp.GT -> w.gt(entry.key, entry.value)
+                DbOp.GTE -> w.ge(entry.key, entry.value)
+                DbOp.LT -> w.lt(entry.key, entry.value)
+                DbOp.LTE -> w.le(entry.key, entry.value)
+                DbOp.CONTAINS -> w.`in`(entry.key, entry.value)
+                DbOp.NOT_CONTAINS -> w.notIn(entry.key, entry.value)
+            }
+        }
+
     }
 
     fun setAuthorizedUser(a: AuthUser) = currentUser.set(a)

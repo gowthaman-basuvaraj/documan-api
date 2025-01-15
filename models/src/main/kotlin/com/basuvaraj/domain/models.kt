@@ -1,6 +1,7 @@
 package com.basuvaraj.domain
 
 import com.basuvaraj.auto.*
+import com.basuvaraj.config.auto.DbOp
 import io.ebean.Model
 import io.ebean.annotation.*
 import io.ebean.annotation.Index
@@ -125,7 +126,7 @@ open class BaseTenantModel : BaseModel() {
 @Api(paths = [
     Path("/api/admin/user"),
     Path("/api/tenant/user", "Tenant User", "UserDto",
-        "where().eq(\"tenantId\", Session.currentTenant()!!)",
+        QueryFilters(QueryFilter("tenantId", DbOp.EQ, "Session.currentTenant()!!")),
         "this.tenantId = Session.currentTenant()")
 ])
 open class User : BaseModel() {
