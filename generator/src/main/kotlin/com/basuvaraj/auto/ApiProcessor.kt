@@ -68,6 +68,7 @@ class ApiProcessor : AbstractProcessor() {
                                     )
                                 }
                             )
+                            //language=kotlin
                             append(
                                 """
             |val t = ctx.bodyAsClass(${dtoName}::class.java)
@@ -100,34 +101,53 @@ class ApiProcessor : AbstractProcessor() {
                                     addMember("summary = %S", "Get all $entityName")
                                     addMember("operationId = %S", "getAll$simpleName")
                                     addMember("path = %S", path.path)
-                                    addMember("queryParams = %L", "[OpenApiParam(\"orderBy\", example = \"createdAt\"), OpenApiParam(\"q\", type = Map::class, example = \"{\\\"createdAt\\\": {\\\"op\\\":\\\"LT\\\", \\\"value\\\":\\\"2024-01-01\\\"}, \\\"createdBy\\\": {\\\"op\\\":\\\"EQ\\\", \\\"value\\\":\\\"admin\\\"}}\\\"\"  )]")
+                                    addMember("queryParams = %L", """[
+                                        |OpenApiParam("orderBy", example = "createdAt"),
+                                        |OpenApiParam("order", example = "asc"), 
+                                        |OpenApiParam("page", example = "1", type = Int::class), 
+                                        |OpenApiParam("q", type = Map::class, example = "{\"createdAt\": {\"op\":\"LT\", \"value\":\"2024-01-01\"}, \"createdBy\": {\"op\":\"EQ\", \"value\":\"admin\"}}\""  )
+                                        |]""".trimMargin())
                                     addMember("tags = %L", "[\"$simpleName\"]")
                                     addMember("methods = %L", "[HttpMethod.GET]")
                                     addMember(
                                         "responses = %L",
-                                        "[OpenApiResponse(\"200\", [OpenApiContent(from = Array<${dtoName}>::class, mimeType = \"application/json\")])]"
+                                        """[
+                                            |OpenApiResponse("200", 
+                                            |[OpenApiContent(from = Array<${dtoName}>::class, mimeType = "application/json")], 
+                                            |headers = [
+                                            |   OpenApiParam("max-pages", description = "maximum pages in this result", type = Int::class), 
+                                            |   OpenApiParam("current-page", description = "current page of result", type = Int::class), 
+                                            |   OpenApiParam("total-records", description = "total number of records", type = Int::class), 
+                                            |   OpenApiParam("per-page", description = "number of records per page", type = Int::class)
+                                            |   ])
+                                            |]""".trimMargin()
                                     )
                                 }
                             )
                             val queryFiltersFromAnnotation = path.getAllQuery.filters.joinToString("\n") {
                                 ".${it.op.dbOps}(\"${it.col}\", ${it.value})"
                             }
+                            //language=kotlin
                             appendLine(
                                 """
                             |val orderBy = ctx.queryParam("orderBy") ?: "createdAt"
+                            |val order = ctx.queryParam("order") ?: "desc"
+                            |val page = ctx.queryParam("page")?.toIntOrNull() ?: 1
                             |val q = ctx.queryParam("q") ?: "{}"
                             |val x = om.readValue<Map<String,DbFilter>>(q)
-                            |ctx.json(
-                            |database.find($clsName::class.java)
+                            |val records = database.find($clsName::class.java)
                             |.apply {
                             |   val w = this.where()
                             |   $queryFiltersFromAnnotation
                             |   applyFilter(w, x)
                             |}
-                            |.orderBy(orderBy)
-                            |.findList()
-                            |.map { it.to$dtoName() }
-                            |)
+                            |.orderBy("${'$'}orderBy ${'$'}order")
+                            |.setFirstRow((page-1)*100).setMaxRows(100).findPagedList()
+                            |ctx.json(records.list.map { it.to$dtoName() })
+                            |.header("max-pages", records.totalPageCount.toString())
+                            |.header("current-page", page.toString())
+                            |.header("total-records", records.totalCount.toString())
+                            |.header("per-page", "100")
                         """.trimMargin()
                             )
                         })
