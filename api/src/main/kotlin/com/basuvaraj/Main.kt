@@ -94,6 +94,8 @@ fun main() {
                             throw UnauthorizedResponse("user does not belong to a tenant")
                         }
                     }
+                    get("/role", RoleCtrl::getAll)
+                    get("/documentType", DocumentTypeCtrl::getAll)
                     path("/user") {
                         get("", TenantUserCtrl::getAll)
                         post("", TenantUserCtrl::save)
