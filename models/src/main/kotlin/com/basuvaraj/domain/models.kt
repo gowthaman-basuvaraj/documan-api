@@ -304,6 +304,9 @@ class WorkflowInstance : BaseTenantModel() {
     var startDateTime: LocalDateTime? = null
     var dueDateTime: LocalDateTime? = null
 
+    @ManyToOne
+    var customer: Customer? = null
+
     @Enumerated(EnumType.STRING)
     var workflowStatus: WorkflowStatus = WorkflowStatus.PENDING
 
