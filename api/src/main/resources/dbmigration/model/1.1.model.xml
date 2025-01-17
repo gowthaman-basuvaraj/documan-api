@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<migration xmlns="http://ebean-orm.github.io/xml/ns/dbmigration">
+    <changeSet type="apply">
+        <addColumn tableName="workflow_instance">
+            <column name="customer_id" type="bigint" references="customer.id" foreignKeyName="fk_workflow_instance_customer_id" foreignKeyIndex="ix_workflow_instance_customer_id"/>
+            <column name="assigned_to_id" type="bigint" references="users.id" foreignKeyName="fk_workflow_instance_assigned_to_id" foreignKeyIndex="ix_workflow_instance_assigned_to_id"/>
+        </addColumn>
+    </changeSet>
+</migration>

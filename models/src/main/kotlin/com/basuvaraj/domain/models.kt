@@ -308,6 +308,9 @@ class WorkflowInstance : BaseTenantModel() {
     @ManyToOne
     var customer: Customer? = null
 
+    @ManyToOne
+    var assignedTo: User? = null
+
     @Enumerated(EnumType.STRING)
     @SkipDto
     var workflowStatus: WorkflowStatus = WorkflowStatus.PENDING
