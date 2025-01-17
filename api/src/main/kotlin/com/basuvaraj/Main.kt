@@ -2,6 +2,7 @@ package com.basuvaraj
 
 import com.basuvaraj.auth.Auth
 import com.basuvaraj.config.AppConfig
+import com.basuvaraj.domain.Comment
 import com.basuvaraj.domain.Session
 import com.basuvaraj.domain.Session.currentRoles
 import com.basuvaraj.domain.Session.currentTenant
@@ -13,6 +14,7 @@ import io.javalin.Javalin
 import io.javalin.apibuilder.ApiBuilder.*
 import io.javalin.http.HandlerType
 import io.javalin.http.UnauthorizedResponse
+import io.javalin.http.bodyAsClass
 import io.javalin.json.JavalinJackson
 import io.javalin.openapi.plugin.OpenApiPlugin
 import io.javalin.openapi.plugin.redoc.ReDocPlugin
@@ -109,6 +111,14 @@ fun main() {
                         post("", CustomerCtrl::save)
                         get("/{id}", CustomerCtrl::getOne)
                         delete("/{id}", CustomerCtrl::delete)
+                    }
+                    path("/task") {
+                        get("", TaskCtrl::getAll)
+                        post("", TaskCtrl::save)
+                        get("/{id}", TaskCtrl::getOne)
+                        delete("/{id}", TaskCtrl::delete)
+                        post("/{id}/comment", com.basuvaraj.ctrl.TaskCtrl::addComment)
+                        post("/{id}/tags", com.basuvaraj.ctrl.TaskCtrl::manageTags)
                     }
                     path("/person") {
                         get("", CustomerContactCtrl::getAll)
