@@ -1,6 +1,5 @@
 package com.basuvaraj.auto
 
-import com.basuvaraj.config.auto.DbOp
 import com.google.auto.service.AutoService
 import com.hanggrian.kotlinpoet.buildAnnotationSpec
 import com.hanggrian.kotlinpoet.buildFunSpec
@@ -43,12 +42,13 @@ class ApiProcessor : AbstractProcessor() {
                     }
 
                     val javaFile = TypeSpec.objectBuilder(fileName)
-                        .addFunction(buildFunSpec("getOne"){
-                            parameters.add(buildParameterSpec(
-                                "ctx",
-                                classNamed("Context"),
-                            ) {
-                            })
+                        .addFunction(buildFunSpec("getOne") {
+                            parameters.add(
+                                buildParameterSpec(
+                                    "ctx",
+                                    classNamed("Context"),
+                                ) {
+                                })
                             annotations.add(
                                 buildAnnotationSpec(classNamed("OpenApi")) {
                                     addMember("summary = %S", "Get a $entityName")
@@ -129,12 +129,14 @@ class ApiProcessor : AbstractProcessor() {
                                     addMember("summary = %S", "Get all $entityName")
                                     addMember("operationId = %S", "getAll$simpleName")
                                     addMember("path = %S", path.path)
-                                    addMember("queryParams = %L", """[
+                                    addMember(
+                                        "queryParams = %L", """[
                                         |OpenApiParam("orderBy", example = "createdAt"),
                                         |OpenApiParam("order", example = "asc"), 
                                         |OpenApiParam("page", example = "1", type = Int::class), 
                                         |OpenApiParam("q", type = Map::class, example = "{\"createdAt\": {\"op\":\"LT\", \"value\":\"2024-01-01\"}, \"createdBy\": {\"op\":\"EQ\", \"value\":\"admin\"}}\""  )
-                                        |]""".trimMargin())
+                                        |]""".trimMargin()
+                                    )
                                     addMember("tags = %L", "[\"$simpleName\"]")
                                     addMember("methods = %L", "[HttpMethod.GET]")
                                     addMember(
