@@ -296,8 +296,8 @@ data class WorkflowDetails(
 )
 
 @Entity
-@Dto
-@Api(paths = [Path(path = "/api/tenant/task", name = "Task")])
+@Dto(extraDto = [ExtraDto(name = "TaskDto")])
+@Api(paths = [Path(path = "/api/tenant/task", name = "Task", dto = "TaskDto")])
 class WorkflowInstance : BaseTenantModel() {
     @ManyToOne
     var workflow: Workflow? = null
