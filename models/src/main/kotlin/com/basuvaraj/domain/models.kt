@@ -231,7 +231,7 @@ class CustomerPerson : BaseTenantModel() {
 
 @Entity
 @Dto
-@Api(paths = [Path("/api/tenant/document")])
+@Api(paths = [Path("/api/tenant/document", addComment = true, manageTags = true)])
 open class Document : BaseTenantModel() {
     var name: String = ""
     var url: String = ""
