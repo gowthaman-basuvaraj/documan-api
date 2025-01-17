@@ -308,9 +308,11 @@ class WorkflowInstance : BaseTenantModel() {
     var customer: Customer? = null
 
     @Enumerated(EnumType.STRING)
+    @SkipDto
     var workflowStatus: WorkflowStatus = WorkflowStatus.PENDING
 
     @DbJsonB
+    @SkipDto
     var workflowDetails: WorkflowDetails = WorkflowDetails(currentStatus = WorkflowStatus.PENDING)
 
 }
