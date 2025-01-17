@@ -41,7 +41,17 @@ class ApiProcessor : AbstractProcessor() {
                         "${clsName}Dto"
                     }
 
+                    val commentFun = getCommentsFun(entityName, simpleName, path, dtoName, clsName)
+                    val tagsFun = getTagsFun(entityName, simpleName, path, dtoName, clsName)
                     val javaFile = TypeSpec.objectBuilder(fileName)
+                        .apply {
+                            if (path.addComment) {
+                                addFunction(commentFun)
+                            }
+                            if (path.manageTags) {
+                                addFunction(tagsFun)
+                            }
+                        }
                         .addFunction(buildFunSpec("getOne") {
                             parameters.add(
                                 buildParameterSpec(
@@ -251,5 +261,80 @@ class ApiProcessor : AbstractProcessor() {
 
         return true
     }
+
+    private fun getCommentsFun(entityName: String, simpleName: String, path: Path, dtoName: String, clsName: String) =
+        buildFunSpec("addComment") {
+            parameters.add(
+                buildParameterSpec(
+                    "ctx",
+                    classNamed("Context"),
+                ) {
+                })
+            annotations.add(
+                buildAnnotationSpec(classNamed("OpenApi")) {
+                    addMember("summary = %S", "Add Comment To $entityName")
+                    addMember("operationId = %S", "addCommentTo$simpleName")
+                    addMember("path = %S", "${path.path}/{id}/comment")
+                    addMember("tags = %L", "[\"$simpleName\"]")
+                    addMember("pathParams = %L", "[OpenApiParam(name = \"id\", required = true)]")
+                    addMember(
+                        "requestBody = %L",
+                        "OpenApiRequestBody(content = [OpenApiContent(Comment::class)])"
+                    )
+                    addMember("methods = %L", "[HttpMethod.POST]")
+                    addMember(
+                        "responses = %L",
+                        "[OpenApiResponse(\"200\", [OpenApiContent(from = ${dtoName}::class, mimeType = \"application/json\")])]"
+                    )
+                }
+            )
+            append(
+                """
+                                val t = ctx.bodyAsClass(Comment::class.java)
+                                val d = database.find($clsName::class.java, ctx.pathParam("id")) ?: throw NotFoundResponse()
+                                d.comments += listOf(t)
+                                database.update(d)
+                                ctx.json(d)
+                            """.trimIndent()
+            )
+        }
+
+    private fun getTagsFun(entityName: String, simpleName: String, path: Path, dtoName: String, clsName: String) =
+        buildFunSpec("manageTags") {
+            parameters.add(
+                buildParameterSpec(
+                    "ctx",
+                    classNamed("Context"),
+                ) {
+                })
+            annotations.add(
+                buildAnnotationSpec(classNamed("OpenApi")) {
+                    addMember("summary = %S", "Manage Tags Of $entityName (will replace)")
+                    addMember("operationId = %S", "manageTagsOf$simpleName")
+                    addMember("path = %S", "${path.path}/{id}/tags")
+                    addMember("tags = %L", "[\"$simpleName\"]")
+                    addMember("pathParams = %L", "[OpenApiParam(name = \"id\", required = true)]")
+                    addMember(
+                        "requestBody = %L",
+                        "OpenApiRequestBody(content = [OpenApiContent(Tags::class)])"
+                    )
+                    addMember("methods = %L", "[HttpMethod.POST]")
+                    addMember(
+                        "responses = %L",
+                        "[OpenApiResponse(\"200\", [OpenApiContent(from = ${dtoName}::class, mimeType = \"application/json\")])]"
+                    )
+                }
+            )
+            append(
+                """
+                                    val t = ctx.bodyAsClass(Tags::class.java)
+                                    val d = database.find($clsName::class.java, ctx.pathParam("id")) ?: throw NotFoundResponse()
+                                    d.tags = t.tags
+                                    database.update(d)
+                                    ctx.json(d)
+                                """.trimIndent()
+            )
+        }
+
 
 }

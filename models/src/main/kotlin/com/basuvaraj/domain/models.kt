@@ -21,6 +21,7 @@ enum class CustomerType {
     INDIVIDUAL, BUSINESS
 }
 
+data class Tags(val tags: List<String>)
 data class Comment(var text: String, val at: LocalDateTime, var by: String, var url: String? = null)
 data class Attribute(
     val name: String,
@@ -297,7 +298,7 @@ data class WorkflowDetails(
 
 @Entity
 @Dto(extraDto = [ExtraDto(name = "TaskDto")])
-@Api(paths = [Path(path = "/api/tenant/task", name = "Task", dto = "TaskDto")])
+@Api(paths = [Path(path = "/api/tenant/task", name = "Task", dto = "TaskDto", addComment = true, manageTags = true)])
 class WorkflowInstance : BaseTenantModel() {
     @ManyToOne
     var workflow: Workflow? = null

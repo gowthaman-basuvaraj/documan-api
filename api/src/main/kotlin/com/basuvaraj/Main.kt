@@ -117,8 +117,8 @@ fun main() {
                         post("", TaskCtrl::save)
                         get("/{id}", TaskCtrl::getOne)
                         delete("/{id}", TaskCtrl::delete)
-                        post("/{id}/comment", com.basuvaraj.ctrl.TaskCtrl::addComment)
-                        post("/{id}/tags", com.basuvaraj.ctrl.TaskCtrl::manageTags)
+                        post("/{id}/comment", TaskCtrl::addComment)
+                        post("/{id}/tags", TaskCtrl::manageTags)
                     }
                     path("/person") {
                         get("", CustomerContactCtrl::getAll)

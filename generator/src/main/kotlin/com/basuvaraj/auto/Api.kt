@@ -8,7 +8,9 @@ annotation class Path(
     val name: String = "",
     val dto: String = "",
     val getAllQuery: QueryFilters = QueryFilters(),
-    val saveQuery: String = ""
+    val saveQuery: String = "",
+    val addComment: Boolean = false,
+    val manageTags: Boolean = false,
 )
 
 @Retention(AnnotationRetention.SOURCE)
