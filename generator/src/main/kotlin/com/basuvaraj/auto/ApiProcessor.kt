@@ -43,6 +43,34 @@ class ApiProcessor : AbstractProcessor() {
                     }
 
                     val javaFile = TypeSpec.objectBuilder(fileName)
+                        .addFunction(buildFunSpec("getOne"){
+                            parameters.add(buildParameterSpec(
+                                "ctx",
+                                classNamed("Context"),
+                            ) {
+                            })
+                            annotations.add(
+                                buildAnnotationSpec(classNamed("OpenApi")) {
+                                    addMember("summary = %S", "Get a $entityName")
+                                    addMember("operationId = %S", "get$simpleName")
+                                    addMember("path = %S", "${path.path}/{id}")
+                                    addMember("tags = %L", "[\"$simpleName\"]")
+                                    addMember("pathParams = %L", "[OpenApiParam(name = \"id\", required = true)]")
+                                    addMember("methods = %L", "[HttpMethod.GET]")
+                                    addMember(
+                                        "responses = %L",
+                                        "[OpenApiResponse(\"200\", [OpenApiContent(from = ${dtoName}::class, mimeType = \"application/json\")])]"
+                                    )
+                                }
+                            )
+                            append(
+                                """
+                            |ctx.json(
+                            |   database.find($clsName::class.java, ctx.pathParam("id"))?.to$dtoName() ?: throw NotFoundResponse()
+                            |)
+                        """.trimMargin()
+                            )
+                        })
                         .addFunction(buildFunSpec("save") {
                             parameters.add(
                                 buildParameterSpec(

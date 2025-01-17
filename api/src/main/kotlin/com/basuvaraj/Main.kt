@@ -96,24 +96,30 @@ fun main() {
                     }
                     get("/role", RoleCtrl::getAll)
                     get("/documentType", DocumentTypeCtrl::getAll)
+                    get("/workflow", SystemWorkflowCtrl::getAll)
+                    get("/workflow/{id}", SystemWorkflowCtrl::getOne)
                     path("/user") {
                         get("", TenantUserCtrl::getAll)
                         post("", TenantUserCtrl::save)
+                        get("/{id}", TenantUserCtrl::getOne)
                         delete("/{id}", TenantUserCtrl::delete)
                     }
                     path("/customer") {
                         get("", CustomerCtrl::getAll)
                         post("", CustomerCtrl::save)
+                        get("/{id}", CustomerCtrl::getOne)
                         delete("/{id}", CustomerCtrl::delete)
                     }
                     path("/person") {
                         get("", CustomerContactCtrl::getAll)
                         post("", CustomerContactCtrl::save)
+                        get("/{id}", CustomerContactCtrl::getOne)
                         delete("/{id}", CustomerContactCtrl::delete)
                     }
                     path("/document") {
                         get("", DocumentCtrl::getAll)
                         post("", DocumentCtrl::save)
+                        get("/{id}", DocumentCtrl::getOne)
                         delete("/{id}", DocumentCtrl::delete)
                     }
                 }
@@ -130,21 +136,25 @@ fun main() {
                     path("/tenant") {
                         get("", TenantCtrl::getAll)
                         post("", TenantCtrl::save)
+                        get("/{id}", TenantCtrl::getOne)
                         delete("/{id}", TenantCtrl::delete)
                     }
                     path("/role") {
                         get("", RoleCtrl::getAll)
                         post("", RoleCtrl::save)
+                        get("/{id}", RoleCtrl::getOne)
                         delete("/{id}", RoleCtrl::delete)
                     }
                     path("/user") {
                         get("", UserCtrl::getAll)
                         post("", UserCtrl::save)
+                        get("/{id}", UserCtrl::getOne)
                         delete("/{id}", UserCtrl::delete)
                     }
                     path("/documentType") {
                         get("", DocumentTypeCtrl::getAll)
                         post("", DocumentTypeCtrl::save)
+                        get("/{id}", DocumentTypeCtrl::getOne)
                         delete("/{id}", DocumentTypeCtrl::delete)
                     }
                     path("/workflow") {
