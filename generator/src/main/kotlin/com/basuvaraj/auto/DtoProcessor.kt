@@ -4,6 +4,8 @@ import com.google.auto.service.AutoService
 import com.hanggrian.kotlinpoet.classNamed
 import com.squareup.kotlinpoet.*
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
+import com.squareup.kotlinpoet.jvm.throws
+import io.javalin.http.NotFoundResponse
 import jakarta.persistence.ManyToOne
 import java.io.File
 import java.util.*
@@ -153,6 +155,7 @@ class DtoProcessor : AbstractProcessor() {
                             FunSpec.builder("to$fileName")
                                 .receiver(targetEntity.asType().asTypeName())
                                 .returns(TypeVariableName(fileName))
+                                .throws(NotFoundResponse::class)
                                 .addStatement("return $fileName(${makeCallStr(variables)})").build()
                         )
                         .addFunction(
@@ -253,7 +256,7 @@ class DtoProcessor : AbstractProcessor() {
         return variables.joinToString(", ") { ve ->
             val isRef = isManyToOne(ve)
             if (isRef != null) {
-                "${ve.simpleName} = this.${ve.simpleName}!!.toId()"
+                "${ve.simpleName} = this.${ve.simpleName}?.toId() ?: throw NotFoundResponse()"
             } else {
                 "${ve.simpleName} = this.${ve.simpleName}"
             }
