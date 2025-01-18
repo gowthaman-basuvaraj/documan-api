@@ -15,6 +15,7 @@ import io.ebean.config.CurrentUserProvider
 import io.ebean.config.DatabaseConfig
 import io.ebean.config.TenantMode
 import io.ebean.datasource.DataSourceConfig
+import io.javalin.http.BadRequestResponse
 import org.bouncycastle.openssl.jcajce.JcaPEMWriter
 import org.bouncycastle.util.io.pem.PemReader
 import org.jose4j.jwk.JsonWebKey
@@ -44,14 +45,21 @@ object Session {
 
     fun applyFilter(w: ExpressionList<*>, x: Map<String, DbFilter>) {
         x.entries.forEach { entry ->
-            when (entry.value.op) {
-                DbOp.EQ -> w.eq(entry.key, entry.value)
-                DbOp.GT -> w.gt(entry.key, entry.value)
-                DbOp.GTE -> w.ge(entry.key, entry.value)
-                DbOp.LT -> w.lt(entry.key, entry.value)
-                DbOp.LTE -> w.le(entry.key, entry.value)
-                DbOp.CONTAINS -> w.`in`(entry.key, entry.value)
-                DbOp.NOT_CONTAINS -> w.notIn(entry.key, entry.value)
+            val op = entry.value.op
+            val value = entry.value.value
+            when (op) {
+                DbOp.EQ -> w.eq(entry.key, value)
+                DbOp.GT -> w.gt(entry.key, value)
+                DbOp.GTE -> w.ge(entry.key, value)
+                DbOp.LT -> w.lt(entry.key, value)
+                DbOp.LTE -> w.le(entry.key, value)
+                DbOp.CONTAINS -> w.`in`(entry.key, value)
+                DbOp.IN_ARRAY -> w.arrayContains(entry.key, value)
+                DbOp.NOT_CONTAINS -> w.notIn(entry.key, value)
+                DbOp.BETWEEN -> {
+                    if (value is List<*>) w.between(entry.key, value.first()!!, value.last()!!)
+                    else throw BadRequestResponse("${entry.key} is not a having list of values")
+                }
             }
         }
 

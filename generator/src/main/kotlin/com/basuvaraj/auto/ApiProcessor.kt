@@ -290,12 +290,12 @@ class ApiProcessor : AbstractProcessor() {
             )
             append(
                 """
-                                val t = ctx.bodyAsClass(Comment::class.java)
-                                val d = database.find($clsName::class.java, ctx.pathParam("id")) ?: throw NotFoundResponse()
-                                d.comments += listOf(t)
-                                database.update(d)
-                                ctx.json(d)
-                            """.trimIndent()
+                                |val t = ctx.bodyAsClass(Comment::class.java)
+                                |val d = database.find($clsName::class.java, ctx.pathParam("id")) ?: throw NotFoundResponse()
+                                |d.comments += listOf(t)
+                                |database.update(d)
+                                |ctx.json(d)
+                            """.trimMargin()
             )
         }
 
@@ -327,12 +327,12 @@ class ApiProcessor : AbstractProcessor() {
             )
             append(
                 """
-                                    val t = ctx.bodyAsClass(Tags::class.java)
-                                    val d = database.find($clsName::class.java, ctx.pathParam("id")) ?: throw NotFoundResponse()
-                                    d.tags = t.tags
-                                    database.update(d)
-                                    ctx.json(d)
-                                """.trimIndent()
+                                    |val t = ctx.bodyAsClass(Tags::class.java)
+                                    |val d = database.find($clsName::class.java, ctx.pathParam("id")) ?: throw NotFoundResponse()
+                                    |d.tags = t.tags
+                                    |database.update(d)
+                                    |ctx.json(d)
+                                """.trimMargin()
             )
         }
 

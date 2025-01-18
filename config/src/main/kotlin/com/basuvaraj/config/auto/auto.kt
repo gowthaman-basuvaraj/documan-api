@@ -2,6 +2,7 @@ package com.basuvaraj.config.auto
 
 
 enum class DbOp(val dbOps: String) {
-    EQ("eq"), GT("gt"), GTE("gte"), LT("lt"), LTE("lte"), CONTAINS("in"), NOT_CONTAINS("not in")
+    EQ("eq"), GT("gt"), GTE("gte"), LT("lt"), LTE("lte"), CONTAINS("in"),
+    NOT_CONTAINS("not in"), BETWEEN("between"), IN_ARRAY("arrayContains"),
 }
 data class DbFilter(val op: DbOp, val value: Any)
