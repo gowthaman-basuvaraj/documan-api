@@ -2,7 +2,7 @@ package com.basuvaraj
 
 import com.basuvaraj.auth.Auth
 import com.basuvaraj.config.AppConfig
-import com.basuvaraj.domain.Comment
+import com.basuvaraj.controllers.tenant.TasksStepCtrl
 import com.basuvaraj.domain.Session
 import com.basuvaraj.domain.Session.currentRoles
 import com.basuvaraj.domain.Session.currentTenant
@@ -14,7 +14,6 @@ import io.javalin.Javalin
 import io.javalin.apibuilder.ApiBuilder.*
 import io.javalin.http.HandlerType
 import io.javalin.http.UnauthorizedResponse
-import io.javalin.http.bodyAsClass
 import io.javalin.json.JavalinJackson
 import io.javalin.openapi.plugin.OpenApiPlugin
 import io.javalin.openapi.plugin.redoc.ReDocPlugin
@@ -111,6 +110,8 @@ fun main() {
                         post("", CustomerCtrl::save)
                         get("/{id}", CustomerCtrl::getOne)
                         delete("/{id}", CustomerCtrl::delete)
+                        post("/{id}/comment", CustomerCtrl::addComment)
+                        post("/{id}/tags", CustomerCtrl::manageTags)
                     }
                     path("/task") {
                         get("", TaskCtrl::getAll)
@@ -119,6 +120,7 @@ fun main() {
                         delete("/{id}", TaskCtrl::delete)
                         post("/{id}/comment", TaskCtrl::addComment)
                         post("/{id}/tags", TaskCtrl::manageTags)
+                        post("{id}/next", TasksStepCtrl::next)
                     }
                     path("/person") {
                         get("", CustomerContactCtrl::getAll)
@@ -131,6 +133,8 @@ fun main() {
                         post("", DocumentCtrl::save)
                         get("/{id}", DocumentCtrl::getOne)
                         delete("/{id}", DocumentCtrl::delete)
+                        post("/{id}/comment", DocumentCtrl::addComment)
+                        post("/{id}/tags", DocumentCtrl::manageTags)
                     }
                 }
                 path("/admin") {
@@ -176,7 +180,9 @@ fun main() {
             }
         }
     }
-    app.exception(DuplicateKeyException::class.java) { _, ctx -> ctx.status(400).json(mapOf("status" to false, "message" to "An Object of same name/id exists")) }
+    app.exception(DuplicateKeyException::class.java) { _, ctx ->
+        ctx.status(400).json(mapOf("status" to false, "message" to "An Object of same name/id exists"))
+    }
     app.start(7654)
     SDNotify.sendNotify()
     logger.warn("App Started v1.1")

@@ -194,7 +194,7 @@ open class KeycloakCommunication : SimpleBaseModel() {
 
 @Entity
 @Dto
-@Api(paths = [Path("/api/tenant/customer")])
+@Api(paths = [Path("/api/tenant/customer", addComment = true, manageTags = true)])
 class Customer : BaseTenantModel() {
     var name: String = ""
 
