@@ -1,6 +1,7 @@
 package com.basuvaraj.auto
 
 import com.google.auto.service.AutoService
+import com.hanggrian.kotlinpoet.buildAnnotationSpec
 import com.hanggrian.kotlinpoet.classNamed
 import com.squareup.kotlinpoet.*
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
@@ -23,7 +24,7 @@ import kotlin.reflect.jvm.internal.impl.builtins.jvm.JavaToKotlinClassMap
 import kotlin.reflect.jvm.internal.impl.name.FqName
 
 @SupportedAnnotationTypes(
-    "com.basuvaraj.auto.Dto", "com.basuvaraj.auto.SkipDto"
+    "com.basuvaraj.auto.Dto", "com.basuvaraj.auto.SkipDto", "com.basuvaraj.auto.ReadonlyDto"
 )
 @SupportedSourceVersion(SourceVersion.RELEASE_21)
 @AutoService(Processor::class)
@@ -221,6 +222,8 @@ class DtoProcessor : AbstractProcessor() {
         val javaFile = FileSpec.builder("${pkg}.dto", idClassName)
             .addType(
                 TypeSpec.classBuilder(idClassName)
+                    .addModifiers(KModifier.VALUE)
+                    .addAnnotation(buildAnnotationSpec(classNamed("kotlin.jvm.JvmInline")) {})
                     .primaryConstructor(
                         FunSpec.constructorBuilder().addParameter(
                             "id", LONG
