@@ -25,7 +25,12 @@ object TasksStepCtrl {
         description = "move task to next step",
         tags = ["Task"],
         requestBody = OpenApiRequestBody(content = [OpenApiContent(TaskNext::class)]),
-        responses = [OpenApiResponse("200", [OpenApiContent(from = TaskDto::class, mimeType = "application/json")])],
+        responses = [
+            OpenApiResponse("400", description = "invalid step details"),
+            OpenApiResponse("404", description = "task not found"),
+            OpenApiResponse("404", description = "workflow not found"),
+            OpenApiResponse("200", [OpenApiContent(from = TaskDto::class, mimeType = "application/json")])
+        ],
 
         )
     fun next(ctx: Context) {
