@@ -22,8 +22,6 @@ import org.jose4j.jwk.JsonWebKey
 import org.jose4j.jwk.PublicJsonWebKey
 import org.jose4j.jwk.RsaJsonWebKey
 import org.jose4j.jwk.RsaJwkGenerator
-import org.jose4j.jws.AlgorithmIdentifiers
-import org.jose4j.jws.JsonWebSignature
 import org.slf4j.LoggerFactory
 import java.io.StringReader
 import java.io.StringWriter
@@ -33,6 +31,13 @@ import java.security.interfaces.RSAPublicKey
 import java.security.spec.PKCS8EncodedKeySpec
 import java.security.spec.X509EncodedKeySpec
 import java.time.LocalDateTime
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArraySet
+import kotlin.concurrent.thread
+
+enum class Event {
+    SAVE, UPDATE
+}
 
 object Session {
     private val KEY_ID = "${appConfig.appName()}-KEY"
@@ -133,33 +138,6 @@ object Session {
 
     }
 
-    fun signPayload(payload: String): String {
-
-        // Create a new JsonWebSignature
-        val jws = JsonWebSignature()
-
-
-        // Set the payload, or signed content, on the JWS object
-        jws.setPayload(payload)
-
-
-        // Set the signature algorithm on the JWS that will integrity protect the payload
-        jws.algorithmHeaderValue = AlgorithmIdentifiers.RSA_PSS_USING_SHA512
-
-
-        // Set the signing key on the JWS
-        // Note that your application will need to determine where/how to get the key
-        // and here we just use an example from the JWS spec
-        jws.setKey(keypair.privateKey)
-
-
-        // Sign the JWS and produce the compact serialization or complete JWS representation, which
-        // is a string consisting of three dot ('.') separated base64url-encoded
-        // parts in the form Header.Payload.Signature
-        return jws.getCompactSerialization()
-
-
-    }
 
     val om = jacksonObjectMapper().apply {
         configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
@@ -186,5 +164,34 @@ object Session {
     fun currentTenant() = currentUser.get().tenant
     fun currentRoles() = currentUser.get().roles
 
+    private val subscribers = ConcurrentHashMap<Event, CopyOnWriteArraySet<EventConsumer>>()
+
+    init {
+        Event.entries.forEach { event ->
+            subscribers[event] = CopyOnWriteArraySet()
+        }
+    }
+
+    fun registerConsumer(evt: Event, consumer: EventConsumer) {
+        subscribers[evt]?.add(consumer)
+    }
+
+    fun postEvent(c: Any, evt: Event) {
+        thread(start = true) {
+            subscribers[evt]?.forEach {
+                try {
+                    it.consume(c, evt)
+                } catch (ex: Exception) {
+                    logger.warn("exception in consumer $it", ex)
+                }
+            }
+        }
+    }
+
     fun jwk(): MutableMap<String, Any> = keypair.toParams(JsonWebKey.OutputControlLevel.PUBLIC_ONLY)
+}
+
+@FunctionalInterface
+interface EventConsumer {
+    fun consume(c: Any, event: Event)
 }

@@ -3,9 +3,10 @@ package com.basuvaraj
 import com.basuvaraj.auth.Auth
 import com.basuvaraj.config.AppConfig
 import com.basuvaraj.controllers.tenant.TasksStepCtrl
-import com.basuvaraj.domain.Session
+import com.basuvaraj.domain.*
 import com.basuvaraj.domain.Session.currentRoles
 import com.basuvaraj.domain.Session.currentTenant
+import com.basuvaraj.domain.Session.database
 import com.basuvaraj.domain.Session.om
 import com.basuvaraj.domain.controller.*
 import info.faljse.SDNotify.SDNotify
@@ -185,5 +186,19 @@ fun main() {
     }
     app.start(7654)
     SDNotify.sendNotify()
+    Session.registerConsumer(Event.SAVE, object : EventConsumer {
+        override fun consume(c: Any, event: Event) {
+            if (c is WorkflowInstance && event == Event.SAVE) {
+                val wfId = c.workflow?.id
+                if (wfId != null) {
+                    val wf = database.find(Workflow::class.java, wfId) ?: return
+                    c.totalSteps = wf.workflowSteps.size
+                    logger.warn("Updated Task Steps with ${c.totalSteps}")
+                    c.update()
+                }
+            }
+        }
+
+    })
     logger.warn("App Started v1.1")
 }

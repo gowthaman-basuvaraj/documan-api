@@ -126,7 +126,7 @@ class ApiProcessor : AbstractProcessor() {
             |                ${path.saveQuery}
             |                update()
             |            } ?: throw NotFoundResponse()
-            |    }).to$viewDto()
+            |    }).apply{postEvent(this, if(t.id == 0L) Event.SAVE else Event.UPDATE)}.to$viewDto()
             |)""".trimMargin()
                             )
                         })
@@ -246,6 +246,7 @@ class ApiProcessor : AbstractProcessor() {
                         |import $pkg.*
                         |import com.basuvaraj.domain.Session.database
                         |import com.basuvaraj.domain.Session.om
+                        |import com.basuvaraj.domain.Session.postEvent
                         |import com.basuvaraj.domain.Session.applyFilter
                         |import com.fasterxml.jackson.module.kotlin.readValue
                         |import com.basuvaraj.config.auto.*
