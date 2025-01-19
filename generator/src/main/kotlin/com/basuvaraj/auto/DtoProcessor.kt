@@ -222,8 +222,6 @@ class DtoProcessor : AbstractProcessor() {
         val javaFile = FileSpec.builder("${pkg}.dto", idClassName)
             .addType(
                 TypeSpec.classBuilder(idClassName)
-                    .addModifiers(KModifier.VALUE)
-                    .addAnnotation(buildAnnotationSpec(classNamed("kotlin.jvm.JvmInline")) {})
                     .primaryConstructor(
                         FunSpec.constructorBuilder().addParameter(
                             "id", LONG
