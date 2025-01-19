@@ -78,10 +78,28 @@ class DtoProcessor : AbstractProcessor() {
             }
 
             for (extraDto in toGenerate) {
-                val variables =
-                    allVariables.filter { it.getAnnotation(SkipDto::class.java) == null || extraDto.fields.contains(it.simpleName.toString()) }
                 val fileName = extraDto.name
+                val isReadDto = extraDto.readonly
+                val variables =
+                    allVariables.filter {
+                        //if skipDto is not present, then add
+                        (it.getAnnotation(SkipDto::class.java) == null ||
+                                //else if extraFields are mentioned then add
+                                extraDto.fields.contains(it.simpleName.toString()))
+                    }
+                        .filter {
 
+                            //if readDto, then add if it contains the annotation, else skip for rest
+                            val rdAnno = it.getAnnotation(ReadonlyDto::class.java)
+                            val rdPresent = rdAnno != null
+                            val rdNotPresent = rdAnno == null
+                            val ok = if (isReadDto) {
+                                true
+                            } else {
+                                rdNotPresent
+                            }
+                            ok
+                        }
 
                 val javaFile =
                     FileSpec.builder("${pkg}.dto", fileName)
@@ -92,7 +110,6 @@ class DtoProcessor : AbstractProcessor() {
                                         val varName = variableElement.simpleName.toString()
                                         val varType = variableElement.asType()
                                         val isRef = isManyToOne(variableElement)
-
 
                                         if (isRef != null) {
                                             val cn = varType.asTypeName() as ClassName

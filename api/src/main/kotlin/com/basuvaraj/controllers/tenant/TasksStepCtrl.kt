@@ -4,13 +4,15 @@ import com.basuvaraj.domain.Session.database
 import com.basuvaraj.domain.WorkflowHistory
 import com.basuvaraj.domain.WorkflowInstance
 import com.basuvaraj.domain.WorkflowStatus
-import com.basuvaraj.domain.dto.TaskDto
-import com.basuvaraj.domain.dto.toTaskDto
+import com.basuvaraj.domain.dto.TaskDetailsDto
+import com.basuvaraj.domain.dto.toTaskDetailsDto
 import io.javalin.http.BadRequestResponse
 import io.javalin.http.Context
 import io.javalin.http.NotFoundResponse
 import io.javalin.http.bodyAsClass
 import io.javalin.openapi.*
+import org.apache.commons.logging.LogFactory
+import java.time.LocalDateTime
 
 data class TaskNext(
     val step: WorkflowHistory,
@@ -18,6 +20,8 @@ data class TaskNext(
 )
 
 object TasksStepCtrl {
+    private val logger = LogFactory.getLog(TasksStepCtrl::class.java)
+
     @OpenApi(
         path = "/api/tenant/task/{id}/next",
         methods = [HttpMethod.POST],
@@ -29,7 +33,7 @@ object TasksStepCtrl {
             OpenApiResponse("400", description = "invalid step details"),
             OpenApiResponse("404", description = "task not found"),
             OpenApiResponse("404", description = "workflow not found"),
-            OpenApiResponse("200", [OpenApiContent(from = TaskDto::class, mimeType = "application/json")])
+            OpenApiResponse("200", [OpenApiContent(from = TaskDetailsDto::class, mimeType = "application/json")])
         ],
 
         )
@@ -43,14 +47,49 @@ object TasksStepCtrl {
                     || tn.step.stepId == wi.workflowDetails.history.last().stepId + 1
         if (!isStepOK) throw BadRequestResponse("step ${tn.step.stepId} is not valid")
         val wf = wi.workflow ?: throw NotFoundResponse("workflow not found")
+        val wfAllSteps = wf.workflowSteps
+        if (wfAllSteps.isEmpty()) throw BadRequestResponse("no steps found for workflow")
+
         val wfStep = wf.workflowSteps.firstOrNull { it.idx == tn.step.stepId }
             ?: throw NotFoundResponse("step not found for ${tn.step.stepId}")
+
+        val lastStep = wf.workflowSteps.last()
+        val firstStep = wf.workflowSteps.first()
         val docsOK = wfStep.requiredDocs.size == tn.step.workflowStep.requiredDocs.filter { it.documentId != null }.size
         if (!docsOK) throw BadRequestResponse("docs mismatch")
         //todo: do more through check
-
+        //move from pending to started
+        //started to blocked
+        //or started to completed (only if last step)
+        val nextStatus = tn.status
+        val currStatus = wi.workflowStatus
+        if (nextStatus == WorkflowStatus.STARTED) {
+            if (currStatus != WorkflowStatus.PENDING) {
+                throw BadRequestResponse("step ${tn.step.stepId} is not pending, so cannot be started")
+            }
+            if (tn.step.stepId != firstStep.idx) {
+                throw BadRequestResponse("step ${tn.step.stepId} is not first step, cannot be started")
+            }
+        }
+        if (nextStatus == WorkflowStatus.COMPLETED) {
+            if (currStatus != WorkflowStatus.STARTED &&
+                currStatus != WorkflowStatus.BLOCKED
+            ) {
+                throw BadRequestResponse("step ${tn.step.stepId} is not started/blocked, so cannot be completed")
+            }
+        }
+        if (nextStatus == WorkflowStatus.BLOCKED) {
+            if (currStatus != WorkflowStatus.STARTED) {
+                throw BadRequestResponse("step ${tn.step.stepId} is not started, so cannot be blocked")
+            }
+        }
+        if (nextStatus == WorkflowStatus.COMPLETED) {
+            if (lastStep.idx != tn.step.stepId) {
+                throw BadRequestResponse("step ${tn.step.stepId} is not last step, so cannot be completed")
+            }
+        }
         wi.workflowDetails = wi.workflowDetails.copy(
-            currentStatus = tn.status,
+            currentStatus = nextStatus,
             history = wi.workflowDetails.history + WorkflowHistory(
                 stepId = tn.step.stepId,
                 name = tn.step.name,
@@ -60,8 +99,27 @@ object TasksStepCtrl {
                 workflowStep = tn.step.workflowStep
             ),
         )
-        wi.workflowStatus = tn.status
+        wi.workflowStatus = nextStatus
+        when (nextStatus) {
+            WorkflowStatus.STARTED -> {
+                wi.startedOn = LocalDateTime.now()
+                wi.totalSteps = wf.workflowSteps.size
+            }
+
+            WorkflowStatus.COMPLETED -> {
+                wi.completedOn = LocalDateTime.now()
+            }
+
+            WorkflowStatus.BLOCKED -> {
+                wi.blockedOn = LocalDateTime.now()
+            }
+
+            else -> {
+                logger.debug("step $nextStatus is not of interest")
+            }
+        }
+        wi.currentStep = tn.step.stepId
         wi.save()
-        ctx.json(wi.toTaskDto())
+        ctx.json(wi.toTaskDetailsDto())
     }
 }

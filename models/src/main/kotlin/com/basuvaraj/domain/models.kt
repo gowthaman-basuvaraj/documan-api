@@ -124,12 +124,16 @@ open class BaseTenantModel : BaseModel() {
 @Table(name = "users")
 @Index(name = "unique_users", unique = true, columnNames = ["user_name"])
 @Dto
-@Api(paths = [
-    Path("/api/admin/user"),
-    Path("/api/tenant/user", "Tenant User", "UserDto",
-        QueryFilters(QueryFilter("tenantId", DbOp.EQ, "Session.currentTenant()!!")),
-        "this.tenantId = Session.currentTenant()")
-])
+@Api(
+    paths = [
+        Path("/api/admin/user"),
+        Path(
+            "/api/tenant/user", "Tenant User", "UserDto", "",
+            QueryFilters(QueryFilter("tenantId", DbOp.EQ, "Session.currentTenant()!!")),
+            "this.tenantId = Session.currentTenant()"
+        )
+    ]
+)
 open class User : BaseModel() {
     var userName: String = ""
 
@@ -297,13 +301,35 @@ data class WorkflowDetails(
 )
 
 @Entity
-@Dto(extraDto = [ExtraDto(name = "TaskDto")])
-@Api(paths = [Path(path = "/api/tenant/task", name = "Task", dto = "TaskDto", addComment = true, manageTags = true)])
+@Dto(
+    extraDto = [
+        ExtraDto(name = "TaskCreateDto"),
+        ExtraDto(name = "TaskDetailsDto", readonly = true)
+    ]
+)
+@Api(
+    paths = [Path(
+        path = "/api/tenant/task", name = "Task",
+        dto = "TaskCreateDto", readDto = "TaskDetailsDto", addComment = true, manageTags = true
+    )]
+)
 class WorkflowInstance : BaseTenantModel() {
     @ManyToOne
     var workflow: Workflow? = null
     var startDateTime: LocalDateTime? = null
+    @ReadonlyDto
+    var startedOn: LocalDateTime? = null
+    @ReadonlyDto
+    var completedOn: LocalDateTime? = null
+    @ReadonlyDto
+    var blockedOn: LocalDateTime? = null
     var dueDateTime: LocalDateTime? = null
+
+    @ReadonlyDto
+    var totalSteps: Int? = null
+
+    @ReadonlyDto
+    var currentStep: Int? = null
 
     @ManyToOne
     var customer: Customer? = null
@@ -312,11 +338,11 @@ class WorkflowInstance : BaseTenantModel() {
     var assignedTo: User? = null
 
     @Enumerated(EnumType.STRING)
-    @SkipDto
+    @ReadonlyDto
     var workflowStatus: WorkflowStatus = WorkflowStatus.PENDING
 
     @DbJsonB
-    @SkipDto
+    @ReadonlyDto
     var workflowDetails: WorkflowDetails = WorkflowDetails(currentStatus = WorkflowStatus.PENDING)
 
 }

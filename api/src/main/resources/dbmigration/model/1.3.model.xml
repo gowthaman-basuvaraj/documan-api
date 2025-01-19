@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<migration xmlns="http://ebean-orm.github.io/xml/ns/dbmigration">
+    <changeSet type="apply">
+        <addColumn tableName="workflow_instance">
+            <column name="total_steps" type="integer"/>
+            <column name="current_step" type="integer"/>
+        </addColumn>
+    </changeSet>
+</migration>

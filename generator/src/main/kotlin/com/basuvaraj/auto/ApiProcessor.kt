@@ -40,6 +40,9 @@ class ApiProcessor : AbstractProcessor() {
                     val dtoName = path.dto.ifEmpty {
                         "${clsName}Dto"
                     }
+                    val viewDto = path.readDto.ifEmpty {
+                        dtoName
+                    }
 
                     val commentFun = getCommentsFun(entityName, simpleName, path, dtoName, clsName)
                     val tagsFun = getTagsFun(entityName, simpleName, path, dtoName, clsName)
@@ -69,14 +72,14 @@ class ApiProcessor : AbstractProcessor() {
                                     addMember("methods = %L", "[HttpMethod.GET]")
                                     addMember(
                                         "responses = %L",
-                                        "[OpenApiResponse(\"200\", [OpenApiContent(from = ${dtoName}::class, mimeType = \"application/json\")])]"
+                                        "[OpenApiResponse(\"200\", [OpenApiContent(from = ${viewDto}::class, mimeType = \"application/json\")])]"
                                     )
                                 }
                             )
                             append(
                                 """
                             |ctx.json(
-                            |   database.find($clsName::class.java, ctx.pathParam("id"))?.to$dtoName() ?: throw NotFoundResponse()
+                            |   database.find($clsName::class.java, ctx.pathParam("id"))?.to$viewDto() ?: throw NotFoundResponse()
                             |)
                         """.trimMargin()
                             )
@@ -102,7 +105,7 @@ class ApiProcessor : AbstractProcessor() {
                                     )
                                     addMember(
                                         "responses = %L",
-                                        "[OpenApiResponse(\"200\", [OpenApiContent(from = ${dtoName}::class, mimeType = \"application/json\")])]"
+                                        "[OpenApiResponse(\"200\", [OpenApiContent(from = ${viewDto}::class, mimeType = \"application/json\")])]"
                                     )
                                 }
                             )
@@ -110,20 +113,21 @@ class ApiProcessor : AbstractProcessor() {
                             append(
                                 """
             |val t = ctx.bodyAsClass(${dtoName}::class.java)
-            |if (t.id == 0L) {
-            |    database.save($clsName().apply {
-            |        from$dtoName(t)
-            |        ${path.saveQuery}
-            |    })
-            |} else {
-            |    database.update(
-            |        database.find($clsName::class.java, t.id)?.apply {
+            |ctx.json(
+            |    (if (t.id == 0L) {
+            |        $clsName().apply {
             |            from$dtoName(t)
             |            ${path.saveQuery}
-            |        } ?: throw NotFoundResponse()
-            |    )
-            |}
-            |ctx.json(t)""".trimMargin()
+            |            save()
+            |        }
+            |    } else {
+            |            database.find($clsName::class.java, t.id)?.apply {
+            |                from$dtoName(t)
+            |                ${path.saveQuery}
+            |                update()
+            |            } ?: throw NotFoundResponse()
+            |    }).to$viewDto()
+            |)""".trimMargin()
                             )
                         })
                         .addFunction(buildFunSpec("getAll") {
@@ -153,7 +157,7 @@ class ApiProcessor : AbstractProcessor() {
                                         "responses = %L",
                                         """[
                                             |OpenApiResponse("200", 
-                                            |[OpenApiContent(from = Array<${dtoName}>::class, mimeType = "application/json")], 
+                                            |[OpenApiContent(from = Array<${viewDto}>::class, mimeType = "application/json")], 
                                             |headers = [
                                             |   OpenApiParam("max-pages", description = "maximum pages in this result", type = Int::class), 
                                             |   OpenApiParam("current-page", description = "current page of result", type = Int::class), 
@@ -183,7 +187,7 @@ class ApiProcessor : AbstractProcessor() {
                             |}
                             |.orderBy("${'$'}orderBy ${'$'}order")
                             |.setFirstRow((page-1)*100).setMaxRows(100).findPagedList()
-                            |ctx.json(records.list.map { it.to$dtoName() })
+                            |ctx.json(records.list.map { it.to$viewDto() })
                             |.header("max-pages", records.totalPageCount.toString())
                             |.header("current-page", page.toString())
                             |.header("total-records", records.totalCount.toString())
@@ -210,7 +214,7 @@ class ApiProcessor : AbstractProcessor() {
                                     addMember("methods = %L", "[HttpMethod.DELETE]")
                                     addMember(
                                         "responses = %L",
-                                        "[OpenApiResponse(\"200\", [OpenApiContent(from = ${dtoName}::class, mimeType = \"application/json\")])]"
+                                        "[OpenApiResponse(\"200\", [OpenApiContent(from = ${viewDto}::class, mimeType = \"application/json\")])]"
                                     )
                                 }
                             )
@@ -219,7 +223,7 @@ class ApiProcessor : AbstractProcessor() {
                             |ctx.json(
                             |   database.find($clsName::class.java, ctx.pathParam("id"))?.apply {
                             |       delete()
-                            |   }?.to$dtoName() ?: throw NotFoundResponse()
+                            |   }?.to$viewDto() ?: throw NotFoundResponse()
                             |)
                         """.trimMargin()
                             )
