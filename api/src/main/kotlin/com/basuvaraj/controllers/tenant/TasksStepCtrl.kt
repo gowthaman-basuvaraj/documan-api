@@ -22,6 +22,7 @@ object TasksStepCtrl {
         path = "/api/tenant/task/{id}/next",
         methods = [HttpMethod.POST],
         operationId = "nextStep",
+        description = "move task to next step",
         tags = ["Task"],
         requestBody = OpenApiRequestBody(content = [OpenApiContent(TaskNext::class)]),
         responses = [OpenApiResponse("200", [OpenApiContent(from = TaskDto::class, mimeType = "application/json")])],
