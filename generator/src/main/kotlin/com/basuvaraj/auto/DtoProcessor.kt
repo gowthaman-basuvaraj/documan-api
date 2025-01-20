@@ -86,8 +86,7 @@ class DtoProcessor : AbstractProcessor() {
                                 extraDto.fields.contains(it.simpleName.toString()))
                     }.filter {
                         //if readDto, then add if it contains the annotation, else skip for rest
-                        val rdAnno = it.getAnnotation(ReadonlyDto::class.java)
-                        isReadDto || rdAnno == null
+                        isReadDto || it.getAnnotation(ReadonlyDto::class.java) == null
                     }
 
                 val manyToOnes = allVariables.filter {
