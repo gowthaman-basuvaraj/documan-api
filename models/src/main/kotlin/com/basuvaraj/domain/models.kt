@@ -200,8 +200,8 @@ open class KeycloakCommunication : SimpleBaseModel() {
 }
 
 @Entity
-@Dto
-@Api(paths = [Path("/api/tenant/customer", addComment = true, manageTags = true)])
+@Dto(extraDto = [ExtraDto(name = "CustomerViewDto", readonly = true)])
+@Api(paths = [Path("/api/tenant/customer", readDto = "CustomerViewDto", addComment = true, manageTags = true)])
 class Customer : BaseTenantModel() {
     var name: String = ""
 
@@ -223,8 +223,8 @@ class Customer : BaseTenantModel() {
 
 
 @Entity
-@Dto
-@Api(paths = [Path("/api/tenant/person", name = "Customer Contact")])
+@Dto(extraDto = [ExtraDto(name = "CustomerPersonViewDto", readonly = true)])
+@Api(paths = [Path("/api/tenant/person", name = "Customer Contact", readDto = "CustomerPersonViewDto")])
 class CustomerPerson : BaseTenantModel() {
     @ManyToOne
     var customer: Customer? = null
@@ -237,8 +237,8 @@ class CustomerPerson : BaseTenantModel() {
 }
 
 @Entity
-@Dto
-@Api(paths = [Path("/api/tenant/document", addComment = true, manageTags = true)])
+@Dto(extraDto = [ExtraDto(name = "DocumentViewDto", readonly = true)])
+@Api(paths = [Path("/api/tenant/document", readDto = "DocumentViewDto", addComment = true, manageTags = true)])
 open class Document : BaseTenantModel() {
     var name: String = ""
     var url: String = ""
