@@ -39,19 +39,15 @@ open class SimpleBaseModel : Model() {
     var id: Long = 0L
 
     @WhenCreated
-    @SkipDto
     var createdAt: LocalDateTime? = null
 
     @WhenModified
-    @SkipDto
     var modifiedAt: LocalDateTime? = null
 
     @WhoCreated
-    @SkipDto
     var createdBy: String? = null
 
     @WhoModified
-    @SkipDto
     var modifiedBy: String? = null
 
     @Version
