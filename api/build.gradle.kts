@@ -36,6 +36,7 @@ dependencies {
     implementation(libs.postgresql.db)
     kapt(libs.ebean.kotlin)
 
+    implementation(libs.minio)
     implementation(libs.jackson.kotlin)
     implementation(libs.jackson.jsr310)
     implementation(libs.http.client)

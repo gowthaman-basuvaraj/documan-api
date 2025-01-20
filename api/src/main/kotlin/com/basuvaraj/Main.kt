@@ -2,6 +2,7 @@ package com.basuvaraj
 
 import com.basuvaraj.auth.Auth
 import com.basuvaraj.config.AppConfig
+import com.basuvaraj.controllers.common.FileCtrl
 import com.basuvaraj.controllers.tenant.TasksStepCtrl
 import com.basuvaraj.domain.*
 import com.basuvaraj.domain.Session.currentRoles
@@ -130,6 +131,7 @@ fun main() {
                         delete("/{id}", CustomerContactCtrl::delete)
                     }
                     path("/document") {
+                        post("/upload", FileCtrl::uploadFile)
                         get("", DocumentCtrl::getAll)
                         post("", DocumentCtrl::save)
                         get("/{id}", DocumentCtrl::getOne)

@@ -23,6 +23,7 @@ object TasksStepCtrl {
     private val logger = LogFactory.getLog(TasksStepCtrl::class.java)
 
     @OpenApi(
+        summary = "move task to next step",
         path = "/api/tenant/task/{id}/next",
         methods = [HttpMethod.POST],
         operationId = "nextStep",

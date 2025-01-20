@@ -48,6 +48,8 @@ bitbuket-jose4j = "org.bitbucket.b_c:jose4j:0.9.6"
 redis-jedis = "redis.clients:jedis:5.0.2"
 github-brotli4j = "com.aayushatharva.brotli4j:brotli4j:1.16.0"
 sdnotify = "info.faljse:SDNotify:1.3"
+minio = "io.minio:minio:8.5.16"
+
 
 
 
