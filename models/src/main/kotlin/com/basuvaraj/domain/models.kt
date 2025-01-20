@@ -220,7 +220,6 @@ class Customer : BaseTenantModel() {
 
 
 @Entity
-@Dto
 @Api(paths = [Path("/api/tenant/person", name = "Customer Contact")])
 class CustomerPerson : BaseTenantModel() {
     @ManyToOne
@@ -337,11 +336,11 @@ class WorkflowInstance : BaseTenantModel() {
     var currentStep: Int? = null
 
     @ManyToOne
-    @EmbedDto
+    @EmbedDto(name = "CustomerDto")
     var customer: Customer? = null
 
     @ManyToOne
-    @EmbedDto
+    @EmbedDto(name = "UserDto")
     var assignedTo: User? = null
 
     @Enumerated(EnumType.STRING)
