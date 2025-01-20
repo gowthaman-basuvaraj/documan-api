@@ -334,9 +334,11 @@ class WorkflowInstance : BaseTenantModel() {
     var currentStep: Int? = null
 
     @ManyToOne
+    @EmbedDto
     var customer: Customer? = null
 
     @ManyToOne
+    @EmbedDto
     var assignedTo: User? = null
 
     @Enumerated(EnumType.STRING)
