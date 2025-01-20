@@ -68,12 +68,15 @@ open class SimpleBaseModel : Model() {
 open class BaseModel : SimpleBaseModel() {
 
     @DbArray
+    @ReadonlyDto
     var tags: List<String> = arrayListOf()
 
     @DbJsonB
+    @ReadonlyDto
     var comments: List<Comment> = arrayListOf()
 
     @DbJsonB
+    @ReadonlyDto
     var attributes: Map<String, Attribute> = hashMapOf()
 }
 
