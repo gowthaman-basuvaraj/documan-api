@@ -8,7 +8,6 @@ import io.ebean.annotation.Index
 import jakarta.persistence.*
 import java.time.LocalDateTime
 import java.util.*
-import java.util.concurrent.Executors
 
 enum class AttributeType {
     TEXT, DATE, FILE
@@ -317,13 +316,16 @@ data class WorkflowDetails(
 )
 class WorkflowInstance : BaseTenantModel() {
     @ManyToOne
-    @EmbedDto
+    @EmbedDto(name = "WorkflowDto")
     var workflow: Workflow? = null
     var startDateTime: LocalDateTime? = null
+
     @ReadonlyDto
     var startedOn: LocalDateTime? = null
+
     @ReadonlyDto
     var completedOn: LocalDateTime? = null
+
     @ReadonlyDto
     var blockedOn: LocalDateTime? = null
     var dueDateTime: LocalDateTime? = null

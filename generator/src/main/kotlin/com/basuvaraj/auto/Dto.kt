@@ -16,4 +16,4 @@ annotation class ReadonlyDto
 
 @Retention(AnnotationRetention.SOURCE)
 @Target(AnnotationTarget.FIELD)
-annotation class EmbedDto
+annotation class EmbedDto(val name : String = "")

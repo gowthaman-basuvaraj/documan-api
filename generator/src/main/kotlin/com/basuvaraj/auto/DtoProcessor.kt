@@ -101,9 +101,12 @@ class DtoProcessor : AbstractProcessor() {
                         idClassMade.add(type)
                     }
                 }
-
                 val javaFile =
                     FileSpec.builder("${pkg}.dto", fileName)
+                        .addImport(pkg, manyToOnes.map { ve ->
+                            val className = ve.asType().asTypeName() as ClassName
+                            className.simpleName
+                        }) //a temp hack
                         .addType(
                             TypeSpec.classBuilder(fileName)
                                 .primaryConstructor(FunSpec.constructorBuilder().apply {
@@ -112,17 +115,24 @@ class DtoProcessor : AbstractProcessor() {
                                         val varType = variableElement.asType()
                                         val isRef = isManyToOne(variableElement)
                                         val isEmb = isReadDto && isEmbed(variableElement)
-                                        if (isRef != null) {
-                                            println("\t for $fileName, var $varName, isEmb [$isReadDto] [${isEmbed(variableElement)}] =>  $isEmb")
-                                        }
 
                                         if (isRef != null) {
                                             val cn = varType.asTypeName() as ClassName
                                             if (isEmb) {
-                                                addParameter(
-                                                    varName,
-                                                    classNamed("$pkg.${cn.simpleName}")
-                                                )
+                                                val emb = getEmbed(variableElement)
+                                                if (emb.name.isEmpty()) {
+
+                                                    addParameter(
+                                                        varName,
+                                                        classNamed("$pkg.${cn.simpleName}")
+                                                    )
+                                                } else {
+
+                                                    addParameter(
+                                                        varName,
+                                                        classNamed("$pkg.dto.${emb.name}")
+                                                    )
+                                                }
                                             } else {
                                                 addParameter(
                                                     varName,
@@ -155,12 +165,22 @@ class DtoProcessor : AbstractProcessor() {
                                         if (isRef != null) {
                                             val cn = varType as ClassName
                                             if (isEmb) {
-                                                addProperty(
-                                                    PropertySpec.builder(
-                                                        varName,
-                                                        classNamed("$pkg.${cn.simpleName}")
-                                                    ).initializer(varName).build()
-                                                )
+                                                val emb = getEmbed(variableElement)
+                                                if (emb.name.isEmpty()) {
+                                                    addProperty(
+                                                        PropertySpec.builder(
+                                                            varName,
+                                                            classNamed("$pkg.${cn.simpleName}")
+                                                        ).initializer(varName).build()
+                                                    )
+                                                } else {
+                                                    addProperty(
+                                                        PropertySpec.builder(
+                                                            varName,
+                                                            classNamed("$pkg.dto.${emb.name}")
+                                                        ).initializer(varName).build()
+                                                    )
+                                                }
                                             } else {
                                                 addProperty(
                                                     PropertySpec.builder(
@@ -205,7 +225,12 @@ class DtoProcessor : AbstractProcessor() {
                                             val className = ve.asType().asTypeName() as ClassName
                                             val type = className.simpleName
                                             if (isEmb) {
-                                                addStatement("this.${ve.simpleName} = dto.${ve.simpleName}")
+                                                val emb = getEmbed(ve)
+                                                if (emb.name.isEmpty()) {
+                                                    addStatement("this.${ve.simpleName} = dto.${ve.simpleName}")
+                                                } else {
+                                                    addStatement("this.${ve.simpleName} = ${type}().apply {from${emb.name}(dto.${ve.simpleName})} ")
+                                                }
                                             } else {
                                                 addStatement("this.${ve.simpleName} = dto.${ve.simpleName}.to${type}()")
                                             }
@@ -240,6 +265,10 @@ class DtoProcessor : AbstractProcessor() {
                 it.contains("manytoone", ignoreCase = true) &&
                         !it.contains("embeddto", ignoreCase = true)
             }
+    }
+
+    private fun getEmbed(variableElement: VariableElement): EmbedDto {
+        return variableElement.getAnnotation(EmbedDto::class.java)
     }
 
     @OptIn(DelicateKotlinPoetApi::class)
@@ -308,13 +337,23 @@ class DtoProcessor : AbstractProcessor() {
         return getKProperty(kcm, variableElement).map { it.returnType.isNullable }.orElse(false)
     }
 
+    @OptIn(DelicateKotlinPoetApi::class)
     private fun makeCallStr(variables: List<VariableElement>, isReadDto: Boolean): String {
-        return variables.joinToString(", ") { ve ->
+        return variables.joinToString(",\n") { ve ->
             val isRef = isManyToOne(ve)
             val isEmb = isReadDto && isEmbed(ve)
+
             if (isRef != null) {
+                val className = ve.asType().asTypeName() as ClassName
+                val type = className.simpleName
+
                 if (isEmb) {
-                    "${ve.simpleName} = this.${ve.simpleName} ?: throw NotFoundResponse()"
+                    val emb = getEmbed(ve)
+                    if (emb.name.isEmpty()) {
+                        "${ve.simpleName} = this.${ve.simpleName} ?: throw NotFoundResponse()"
+                    } else {
+                        "${ve.simpleName} = this.${ve.simpleName}?.to${type}Dto() ?: throw NotFoundResponse()"
+                    }
                 } else {
                     "${ve.simpleName} = this.${ve.simpleName}?.toId() ?: throw NotFoundResponse()"
                 }
