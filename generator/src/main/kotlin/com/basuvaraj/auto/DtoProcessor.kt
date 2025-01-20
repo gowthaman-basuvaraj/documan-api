@@ -339,7 +339,7 @@ class DtoProcessor : AbstractProcessor() {
 
     @OptIn(DelicateKotlinPoetApi::class)
     private fun makeCallStr(variables: List<VariableElement>, isReadDto: Boolean): String {
-        return variables.joinToString(",\n") { ve ->
+        return "\n\t" + variables.joinToString(",\n\t") { ve ->
             val isRef = isManyToOne(ve)
             val isEmb = isReadDto && isEmbed(ve)
 
@@ -360,7 +360,7 @@ class DtoProcessor : AbstractProcessor() {
             } else {
                 "${ve.simpleName} = this.${ve.simpleName}"
             }
-        }
+        } + "\n"
     }
 
     private fun TypeName.javaToKotlinType(): TypeName = if (this is ParameterizedTypeName) {
