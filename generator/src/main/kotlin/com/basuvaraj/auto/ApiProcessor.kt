@@ -44,8 +44,8 @@ class ApiProcessor : AbstractProcessor() {
                         dtoName
                     }
 
-                    val commentFun = getCommentsFun(entityName, simpleName, path, dtoName, clsName)
-                    val tagsFun = getTagsFun(entityName, simpleName, path, dtoName, clsName)
+                    val commentFun = getCommentsFun(entityName, simpleName, path, dtoName, clsName, viewDto)
+                    val tagsFun = getTagsFun(entityName, simpleName, path, dtoName, clsName, viewDto)
                     val javaFile = TypeSpec.objectBuilder(fileName)
                         .apply {
                             if (path.addComment) {
@@ -267,7 +267,7 @@ class ApiProcessor : AbstractProcessor() {
         return true
     }
 
-    private fun getCommentsFun(entityName: String, simpleName: String, path: Path, dtoName: String, clsName: String) =
+    private fun getCommentsFun(entityName: String, simpleName: String, path: Path, dtoName: String, clsName: String, viewDto: String) =
         buildFunSpec("addComment") {
             parameters.add(
                 buildParameterSpec(
@@ -289,7 +289,7 @@ class ApiProcessor : AbstractProcessor() {
                     addMember("methods = %L", "[HttpMethod.POST]")
                     addMember(
                         "responses = %L",
-                        "[OpenApiResponse(\"200\", [OpenApiContent(from = ${dtoName}::class, mimeType = \"application/json\")])]"
+                        "[OpenApiResponse(\"200\", [OpenApiContent(from = ${viewDto}::class, mimeType = \"application/json\")])]"
                     )
                 }
             )
@@ -299,12 +299,12 @@ class ApiProcessor : AbstractProcessor() {
                                 |val d = database.find($clsName::class.java, ctx.pathParam("id")) ?: throw NotFoundResponse()
                                 |d.comments += listOf(t)
                                 |database.update(d)
-                                |ctx.json(d)
+                                |ctx.json(d.to${viewDto}())
                             """.trimMargin()
             )
         }
 
-    private fun getTagsFun(entityName: String, simpleName: String, path: Path, dtoName: String, clsName: String) =
+    private fun getTagsFun(entityName: String, simpleName: String, path: Path, dtoName: String, clsName: String, viewDto: String) =
         buildFunSpec("manageTags") {
             parameters.add(
                 buildParameterSpec(
@@ -326,7 +326,7 @@ class ApiProcessor : AbstractProcessor() {
                     addMember("methods = %L", "[HttpMethod.POST]")
                     addMember(
                         "responses = %L",
-                        "[OpenApiResponse(\"200\", [OpenApiContent(from = ${dtoName}::class, mimeType = \"application/json\")])]"
+                        "[OpenApiResponse(\"200\", [OpenApiContent(from = ${viewDto}::class, mimeType = \"application/json\")])]"
                     )
                 }
             )
@@ -336,7 +336,7 @@ class ApiProcessor : AbstractProcessor() {
                                     |val d = database.find($clsName::class.java, ctx.pathParam("id")) ?: throw NotFoundResponse()
                                     |d.tags = t.tags
                                     |database.update(d)
-                                    |ctx.json(d)
+                                    |ctx.json(d.to${viewDto}())
                                 """.trimMargin()
             )
         }

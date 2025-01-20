@@ -39,16 +39,16 @@ open class SimpleBaseModel : Model() {
     var id: Long = 0L
 
     @WhenCreated
-    var createdAt: LocalDateTime? = null
+    var createdAt: LocalDateTime = LocalDateTime.now()
 
     @WhenModified
-    var modifiedAt: LocalDateTime? = null
+    var modifiedAt: LocalDateTime = LocalDateTime.now()
 
     @WhoCreated
-    var createdBy: String? = null
+    var createdBy: String = ""
 
     @WhoModified
-    var modifiedBy: String? = null
+    var modifiedBy: String = ""
 
     @Version
     @SkipDto
