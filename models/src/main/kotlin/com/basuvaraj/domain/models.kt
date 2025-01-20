@@ -317,6 +317,7 @@ data class WorkflowDetails(
 )
 class WorkflowInstance : BaseTenantModel() {
     @ManyToOne
+    @EmbedDto
     var workflow: Workflow? = null
     var startDateTime: LocalDateTime? = null
     @ReadonlyDto
