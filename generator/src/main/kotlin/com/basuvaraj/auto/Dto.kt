@@ -4,7 +4,7 @@ annotation class ExtraDto(val name: String, val fields: Array<String> = [], val 
 
 @Retention(AnnotationRetention.SOURCE)
 @Target(AnnotationTarget.CLASS)
-annotation class Dto(val extraDto: Array<ExtraDto> = [])
+annotation class Dto(val extraDto: Array<ExtraDto> = [], val makeDefault: Boolean = true)
 
 @Retention(AnnotationRetention.SOURCE)
 @Target(AnnotationTarget.FIELD)

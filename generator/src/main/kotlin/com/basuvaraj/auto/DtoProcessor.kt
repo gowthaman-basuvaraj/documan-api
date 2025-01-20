@@ -1,7 +1,6 @@
 package com.basuvaraj.auto
 
 import com.google.auto.service.AutoService
-import com.hanggrian.kotlinpoet.buildAnnotationSpec
 import com.hanggrian.kotlinpoet.classNamed
 import com.squareup.kotlinpoet.*
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
@@ -55,12 +54,17 @@ class DtoProcessor : AbstractProcessor() {
             val simpleName = targetEntity.simpleName.toString()
             val allVariables = collectVariables(targetEntity).filterIsInstance<VariableElement>()
             val dto = targetEntity.getAnnotation(Dto::class.java)!!
+
             val toGenerate = if (dto.extraDto.isEmpty()) {
                 val fileName = "${simpleName}Dto"
                 arrayOf(ExtraDto(fileName))
             } else {
                 val fileName = "${simpleName}Dto"
-                arrayOf(ExtraDto(fileName)) + dto.extraDto
+                if (dto.makeDefault) {
+                    arrayOf(ExtraDto(fileName)) + dto.extraDto
+                } else {
+                    dto.extraDto
+                }
             }
 
 

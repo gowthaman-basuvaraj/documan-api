@@ -306,7 +306,8 @@ data class WorkflowDetails(
     extraDto = [
         ExtraDto(name = "TaskCreateDto"),
         ExtraDto(name = "TaskDetailsDto", readonly = true)
-    ]
+    ],
+    makeDefault = false
 )
 @Api(
     paths = [Path(
