@@ -220,6 +220,7 @@ class Customer : BaseTenantModel() {
 
 
 @Entity
+@Dto
 @Api(paths = [Path("/api/tenant/person", name = "Customer Contact")])
 class CustomerPerson : BaseTenantModel() {
     @ManyToOne
