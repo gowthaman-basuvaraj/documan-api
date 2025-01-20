@@ -159,10 +159,10 @@ class ApiProcessor : AbstractProcessor() {
                                             |OpenApiResponse("200", 
                                             |[OpenApiContent(from = Array<${viewDto}>::class, mimeType = "application/json")], 
                                             |headers = [
-                                            |   OpenApiParam("max-pages", description = "maximum pages in this result", type = Int::class), 
-                                            |   OpenApiParam("current-page", description = "current page of result", type = Int::class), 
-                                            |   OpenApiParam("total-records", description = "total number of records", type = Int::class), 
-                                            |   OpenApiParam("per-page", description = "number of records per page", type = Int::class)
+                                            |   OpenApiParam("x-max-pages", description = "maximum pages in this result", type = Int::class), 
+                                            |   OpenApiParam("x-current-page", description = "current page of result", type = Int::class), 
+                                            |   OpenApiParam("x-total-records", description = "total number of records", type = Int::class), 
+                                            |   OpenApiParam("x-per-page", description = "number of records per page", type = Int::class)
                                             |   ])
                                             |]""".trimMargin()
                                     )
@@ -188,10 +188,10 @@ class ApiProcessor : AbstractProcessor() {
                             |.orderBy("${'$'}orderBy ${'$'}order")
                             |.setFirstRow((page-1)*100).setMaxRows(100).findPagedList()
                             |ctx.json(records.list.map { it.to$viewDto() })
-                            |.header("max-pages", records.totalPageCount.toString())
-                            |.header("current-page", page.toString())
-                            |.header("total-records", records.totalCount.toString())
-                            |.header("per-page", "100")
+                            |.header("x-max-pages", records.totalPageCount.toString())
+                            |.header("x-current-page", page.toString())
+                            |.header("x-total-records", records.totalCount.toString())
+                            |.header("x-per-page", "100")
                         """.trimMargin()
                             )
                         })
