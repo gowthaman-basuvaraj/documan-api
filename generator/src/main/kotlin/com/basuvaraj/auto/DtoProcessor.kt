@@ -234,10 +234,9 @@ class DtoProcessor : AbstractProcessor() {
                                                 addStatement("this.${ve.simpleName} = dto.${ve.simpleName}.to${type}()")
                                             }
                                         } else {
-                                            if (ve.simpleName.toString() == "id") {
-                                                addStatement("if (dto.${ve.simpleName} != 0L)")
+                                            if (ve.simpleName.toString() != "id") {
+                                                addStatement("this.${ve.simpleName} = dto.${ve.simpleName}")
                                             }
-                                            addStatement("this.${ve.simpleName} = dto.${ve.simpleName}")
                                         }
                                     }
                                 }.addStatement("return this").build()

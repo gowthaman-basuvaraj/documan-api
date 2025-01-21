@@ -94,7 +94,7 @@ class ApiProcessor : AbstractProcessor() {
                             )
                             annotations.add(
                                 buildAnnotationSpec(classNamed("OpenApi")) {
-                                    addMember("summary = %S", "Save/Update a $entityName")
+                                    addMember("summary = %S", "Save a $entityName")
                                     addMember("operationId = %S", "save$simpleName")
                                     addMember("path = %S", path.path)
                                     addMember("tags = %L", "[\"$simpleName\"]")
@@ -114,20 +114,53 @@ class ApiProcessor : AbstractProcessor() {
                                 """
             |val t = ctx.bodyAsClass(${dtoName}::class.java)
             |ctx.json(
-            |    (if (t.id == 0L) {
+            |    
             |        $clsName().apply {
             |            from$dtoName(t)
             |            ${path.saveQuery}
             |            save()
             |        }
-            |    } else {
-            |            database.find($clsName::class.java, t.id)?.apply {
+            |    .apply{postEvent(this, Event.SAVE)}.to$viewDto()
+            |)""".trimMargin()
+                            )
+                        })
+                        .addFunction(buildFunSpec("update") {
+                            parameters.add(
+                                buildParameterSpec(
+                                    "ctx",
+                                    classNamed("Context"),
+                                ) {
+                                }
+                            )
+                            annotations.add(
+                                buildAnnotationSpec(classNamed("OpenApi")) {
+                                    addMember("summary = %S", "Update a $entityName")
+                                    addMember("operationId = %S", "update$simpleName")
+                                    addMember("path = %S", "${path.path}/{id}")
+                                    addMember("pathParams = %L", "[OpenApiParam(name = \"id\", required = true)]")
+                                    addMember("tags = %L", "[\"$simpleName\"]")
+                                    addMember("methods = %L", "[HttpMethod.POST]")
+                                    addMember(
+                                        "requestBody = %L",
+                                        "OpenApiRequestBody(content = [OpenApiContent(${dtoName}::class)])"
+                                    )
+                                    addMember(
+                                        "responses = %L",
+                                        "[OpenApiResponse(\"200\", [OpenApiContent(from = ${viewDto}::class, mimeType = \"application/json\")])]"
+                                    )
+                                }
+                            )
+                            //language=kotlin
+                            append(
+                                """
+            |val t = ctx.bodyAsClass(${dtoName}::class.java)
+            |val id = ctx.pathParam("id")
+            |val ent = database.find($clsName::class.java, id)?.apply {
             |                from$dtoName(t)
             |                ${path.saveQuery}
             |                update()
             |            } ?: throw NotFoundResponse()
-            |    }).apply{postEvent(this, if(t.id == 0L) Event.SAVE else Event.UPDATE)}.to$viewDto()
-            |)""".trimMargin()
+            |ctx.json(ent.apply{postEvent(this, Event.UPDATE)}.to$viewDto())""".trimMargin()
                             )
                         })
                         .addFunction(buildFunSpec("getAll") {

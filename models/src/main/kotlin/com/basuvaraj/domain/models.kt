@@ -36,18 +36,23 @@ open class SimpleBaseModel : Model() {
 
     @Id
     @GeneratedValue
+    @ReadonlyDto
     var id: Long = 0L
 
     @WhenCreated
+    @ReadonlyDto
     var createdAt: LocalDateTime = LocalDateTime.now()
 
     @WhenModified
+    @ReadonlyDto
     var modifiedAt: LocalDateTime = LocalDateTime.now()
 
     @WhoCreated
+    @ReadonlyDto
     var createdBy: String = ""
 
     @WhoModified
+    @ReadonlyDto
     var modifiedBy: String = ""
 
     @Version
@@ -78,8 +83,8 @@ open class BaseModel : SimpleBaseModel() {
 
 @Entity
 @Index(name = "uniq_doc_type", columnNames = ["name"], unique = true)
-@Dto
-@Api(paths = [Path("/api/admin/documentType")])
+@Dto(extraDto = [ExtraDto("DocumentTypeViewDto", readonly = true)])
+@Api(paths = [Path("/api/admin/documentType", readDto = "DocumentTypeViewDto")])
 open class DocumentType : BaseModel() {
     var name: String = ""
     var description: String = ""
@@ -91,8 +96,8 @@ open class DocumentType : BaseModel() {
 }
 
 @Entity
-@Dto
-@Api(paths = [Path(path = "/api/admin/tenant")])
+@Dto(extraDto = [ExtraDto("TenantViewDto", readonly = true)])
+@Api(paths = [Path(path = "/api/admin/tenant", readDto = "TenantViewDto")])
 class Tenant : BaseModel() {
 
     var name: String = ""
@@ -122,12 +127,12 @@ open class BaseTenantModel : BaseModel() {
 @Entity
 @Table(name = "users")
 @Index(name = "unique_users", unique = true, columnNames = ["user_name"])
-@Dto
+@Dto(extraDto = [ExtraDto("UserViewDto", readonly = true)])
 @Api(
     paths = [
-        Path("/api/admin/user"),
+        Path("/api/admin/user", readDto = "UserViewDto"),
         Path(
-            "/api/tenant/user", "Tenant User", "UserDto", "",
+            "/api/tenant/user", "Tenant User", "UserDto", "UserViewDto",
             QueryFilters(QueryFilter("tenantId", DbOp.EQ, "Session.currentTenant()!!")),
             "this.tenantId = Session.currentTenant()"
         )
@@ -167,8 +172,12 @@ open class UserSession : SimpleBaseModel() {
 
 @Entity
 @Table(name = "roles")
-@Dto
-@Api(paths = [Path("/api/admin/role")])
+@Dto(extraDto = [ExtraDto(name = "RoleViewDto", readonly = true)])
+@Api(
+    paths = [
+        Path("/api/admin/role", readDto = "RoleViewDto"),
+    ]
+)
 open class Role : SimpleBaseModel() {
     @Index(unique = true)
     var name: String = ""
@@ -262,11 +271,17 @@ data class WorkflowStep(
 )
 
 @Entity
-@Dto([ExtraDto("TenantWorkflowDto", ["tenant"])])
+@Dto(
+    [
+        ExtraDto("TenantWorkflowDto", ["tenant"]),
+        ExtraDto("TenantWorkflowViewDto", ["tenant"], readonly = true),
+        ExtraDto("SystemWorkflowViewDto", readonly = true)
+    ]
+)
 @Api(
     paths = [
-        Path(path = "/api/admin/workflow", name = "System Workflow"),
-        Path(path = "/api/tenant/workflow", name = "Tenant Workflow", dto = "TenantWorkflowDto")]
+        Path(path = "/api/admin/workflow", name = "System Workflow", readDto = "SystemWorkflowViewDto"),
+        Path(path = "/api/tenant/workflow", name = "Tenant Workflow", dto = "TenantWorkflowDto", readDto = "TenantWorkflowViewDto")]
 )
 class Workflow : BaseModel() {
     var name: String = ""

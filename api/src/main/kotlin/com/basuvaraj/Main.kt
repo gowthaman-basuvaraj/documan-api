@@ -104,12 +104,14 @@ fun main() {
                     path("/user") {
                         get("", TenantUserCtrl::getAll)
                         post("", TenantUserCtrl::save)
+                        post("/{id}", TenantUserCtrl::update)
                         get("/{id}", TenantUserCtrl::getOne)
                         delete("/{id}", TenantUserCtrl::delete)
                     }
                     path("/customer") {
                         get("", CustomerCtrl::getAll)
                         post("", CustomerCtrl::save)
+                        post("/{id}", CustomerCtrl::update)
                         get("/{id}", CustomerCtrl::getOne)
                         delete("/{id}", CustomerCtrl::delete)
                         post("/{id}/comment", CustomerCtrl::addComment)
@@ -118,6 +120,7 @@ fun main() {
                     path("/task") {
                         get("", TaskCtrl::getAll)
                         post("", TaskCtrl::save)
+                        post("/{id}", TaskCtrl::update)
                         get("/{id}", TaskCtrl::getOne)
                         delete("/{id}", TaskCtrl::delete)
                         post("/{id}/comment", TaskCtrl::addComment)
@@ -127,6 +130,7 @@ fun main() {
                     path("/person") {
                         get("", CustomerContactCtrl::getAll)
                         post("", CustomerContactCtrl::save)
+                        post("/{id}", CustomerContactCtrl::update)
                         get("/{id}", CustomerContactCtrl::getOne)
                         delete("/{id}", CustomerContactCtrl::delete)
                     }
@@ -134,6 +138,7 @@ fun main() {
                         post("/upload", FileCtrl::uploadFile)
                         get("", DocumentCtrl::getAll)
                         post("", DocumentCtrl::save)
+                        post("/{id}", DocumentCtrl::update)
                         get("/{id}", DocumentCtrl::getOne)
                         delete("/{id}", DocumentCtrl::delete)
                         post("/{id}/comment", DocumentCtrl::addComment)
@@ -153,30 +158,35 @@ fun main() {
                     path("/tenant") {
                         get("", TenantCtrl::getAll)
                         post("", TenantCtrl::save)
+                        post("/{id}", TenantCtrl::update)
                         get("/{id}", TenantCtrl::getOne)
                         delete("/{id}", TenantCtrl::delete)
                     }
                     path("/role") {
                         get("", RoleCtrl::getAll)
                         post("", RoleCtrl::save)
+                        post("/{id}", RoleCtrl::update)
                         get("/{id}", RoleCtrl::getOne)
                         delete("/{id}", RoleCtrl::delete)
                     }
                     path("/user") {
                         get("", UserCtrl::getAll)
                         post("", UserCtrl::save)
+                        post("/{id}", UserCtrl::update)
                         get("/{id}", UserCtrl::getOne)
                         delete("/{id}", UserCtrl::delete)
                     }
                     path("/documentType") {
                         get("", DocumentTypeCtrl::getAll)
                         post("", DocumentTypeCtrl::save)
+                        post("/{id}", DocumentTypeCtrl::update)
                         get("/{id}", DocumentTypeCtrl::getOne)
                         delete("/{id}", DocumentTypeCtrl::delete)
                     }
                     path("/workflow") {
                         get("", SystemWorkflowCtrl::getAll)
                         post("", SystemWorkflowCtrl::save)
+                        post("/{id}", SystemWorkflowCtrl::update)
                         delete("", SystemWorkflowCtrl::delete)
                     }
                 }
