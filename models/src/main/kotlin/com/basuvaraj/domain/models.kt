@@ -334,7 +334,7 @@ data class WorkflowDetails(
 )
 class WorkflowInstance : BaseTenantModel() {
     @ManyToOne(optional = false)
-    @EmbedDto(name = "WorkflowDto")
+    @EmbedDto(name = "TenantWorkflowViewDto")
     var workflow: Workflow? = null
     var startDateTime: LocalDateTime? = null
 
@@ -355,11 +355,11 @@ class WorkflowInstance : BaseTenantModel() {
     var currentStep: Int? = null
 
     @ManyToOne(optional = false)
-    @EmbedDto(name = "CustomerDto")
+    @EmbedDto(name = "CustomerViewDto")
     var customer: Customer? = null
 
     @ManyToOne(optional = false)
-    @EmbedDto(name = "UserDto")
+    @EmbedDto(name = "UserViewDto")
     var assignedTo: User? = null
 
     @Enumerated(EnumType.STRING)
