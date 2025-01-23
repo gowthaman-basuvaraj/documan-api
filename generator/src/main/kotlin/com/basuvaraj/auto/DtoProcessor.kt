@@ -123,19 +123,19 @@ class DtoProcessor : AbstractProcessor() {
 
                                                     addParameter(
                                                         varName,
-                                                        classNamed("$pkg.${cn.simpleName}")
+                                                        classNamed("$pkg.${cn.simpleName}").copy(nullable = true)
                                                     )
                                                 } else {
 
                                                     addParameter(
                                                         varName,
-                                                        classNamed("$pkg.dto.${emb.name}")
+                                                        classNamed("$pkg.dto.${emb.name}").copy(nullable = true)
                                                     )
                                                 }
                                             } else {
                                                 addParameter(
                                                     varName,
-                                                    classNamed("$pkg.dto.${cn.simpleName}Id")
+                                                    classNamed("$pkg.dto.${cn.simpleName}Id").copy(nullable = true)
                                                 )
                                             }
                                         } else {
@@ -169,14 +169,14 @@ class DtoProcessor : AbstractProcessor() {
                                                     addProperty(
                                                         PropertySpec.builder(
                                                             varName,
-                                                            classNamed("$pkg.${cn.simpleName}")
+                                                            classNamed("$pkg.${cn.simpleName}").copy(nullable = true)
                                                         ).initializer(varName).build()
                                                     )
                                                 } else {
                                                     addProperty(
                                                         PropertySpec.builder(
                                                             varName,
-                                                            classNamed("$pkg.dto.${emb.name}")
+                                                            classNamed("$pkg.dto.${emb.name}").copy(nullable = true)
                                                         ).initializer(varName).build()
                                                     )
                                                 }
@@ -184,7 +184,7 @@ class DtoProcessor : AbstractProcessor() {
                                                 addProperty(
                                                     PropertySpec.builder(
                                                         varName,
-                                                        classNamed("$pkg.dto.${cn.simpleName}Id")
+                                                        classNamed("$pkg.dto.${cn.simpleName}Id").copy(nullable = true)
                                                     ).initializer(varName).build()
                                                 )
                                             }
@@ -228,10 +228,14 @@ class DtoProcessor : AbstractProcessor() {
                                                 if (emb.name.isEmpty()) {
                                                     addStatement("this.${ve.simpleName} = dto.${ve.simpleName}")
                                                 } else {
-                                                    addStatement("this.${ve.simpleName} = ${type}().apply {from${emb.name}(dto.${ve.simpleName})} ")
+                                                    addStatement("""this.${ve.simpleName} = ${type}().apply {
+                                                        |   if(dto.${ve.simpleName} != null) {
+                                                        |       from${emb.name}(dto.${ve.simpleName})
+                                                        |   }
+                                                        |} """.trimMargin())
                                                 }
                                             } else {
-                                                addStatement("this.${ve.simpleName} = dto.${ve.simpleName}.to${type}()")
+                                                addStatement("this.${ve.simpleName} = dto.${ve.simpleName}?.to${type}()")
                                             }
                                         } else {
                                             if (ve.simpleName.toString() != "id") {
@@ -348,12 +352,12 @@ class DtoProcessor : AbstractProcessor() {
                 if (isEmb) {
                     val emb = getEmbed(ve)
                     if (emb.name.isEmpty()) {
-                        "${ve.simpleName} = this.${ve.simpleName} ?: throw NotFoundResponse()"
+                        "${ve.simpleName} = this.${ve.simpleName}"
                     } else {
-                        "${ve.simpleName} = this.${ve.simpleName}?.to${type}Dto() ?: throw NotFoundResponse()"
+                        "${ve.simpleName} = this.${ve.simpleName}?.to${type}Dto()"
                     }
                 } else {
-                    "${ve.simpleName} = this.${ve.simpleName}?.toId() ?: throw NotFoundResponse()"
+                    "${ve.simpleName} = this.${ve.simpleName}?.toId()"
                 }
             } else {
                 "${ve.simpleName} = this.${ve.simpleName}"
