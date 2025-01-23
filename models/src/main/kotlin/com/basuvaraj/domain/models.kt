@@ -234,7 +234,11 @@ class CustomerPerson : BaseTenantModel() {
     @ManyToOne
     var customer: Customer? = null
     var name: String = ""
+    @DbArray
+    @DbDefault("{}")
     var phones: List<String> = arrayListOf()
+    @DbArray
+    @DbDefault("{}")
     var emails: List<String> = arrayListOf()
 
     @Column(columnDefinition = "text")
