@@ -53,7 +53,7 @@ fun main() {
         cfg.jsonMapper(JavalinJackson(om))
         cfg.registerPlugin(SwaggerPlugin())
         cfg.registerPlugin(ReDocPlugin())
-        cfg.http.brotliAndGzipCompression()
+        cfg.http.gzipOnlyCompression()
         cfg.bundledPlugins.enableCors { cors ->
             cors.addRule {
                 it.anyHost()
