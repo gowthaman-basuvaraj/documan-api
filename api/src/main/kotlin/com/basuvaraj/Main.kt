@@ -11,6 +11,7 @@ import com.basuvaraj.domain.Session.database
 import com.basuvaraj.domain.Session.om
 import com.basuvaraj.domain.controller.*
 import com.fasterxml.jackson.databind.exc.InvalidFormatException
+import com.fasterxml.jackson.module.kotlin.MissingKotlinParameterException
 import info.faljse.SDNotify.SDNotify
 import io.ebean.DuplicateKeyException
 import io.javalin.Javalin
@@ -200,6 +201,9 @@ fun main() {
     }
     app.exception(InvalidFormatException::class.java) { ife, ctx ->
         ctx.status(400).json(mapOf("status" to false, "message" to "invalid data format, ${ife.message}"))
+    }
+    app.exception(MissingKotlinParameterException::class.java) { ife, ctx ->
+        ctx.status(400).json(mapOf("status" to false, "message" to "invalid data format, ${ife.parameter.name} is missing in payload"))
     }
     app.start(7654)
     SDNotify.sendNotify()
