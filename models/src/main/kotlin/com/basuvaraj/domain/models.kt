@@ -231,7 +231,7 @@ class Customer : BaseTenantModel() {
 @Dto(extraDto = [ExtraDto(name = "CustomerPersonViewDto", readonly = true)])
 @Api(paths = [Path("/api/tenant/person", name = "Customer Contact", readDto = "CustomerPersonViewDto")])
 class CustomerPerson : BaseTenantModel() {
-    @ManyToOne
+    @ManyToOne(optional = false)
     var customer: Customer? = null
     var name: String = ""
     @DbArray
@@ -256,7 +256,7 @@ open class Document : BaseTenantModel() {
     @ManyToOne
     var person: CustomerPerson? = null
 
-    @ManyToOne
+    @ManyToOne(optional = false)
     var customer: Customer? = null
 }
 
@@ -333,7 +333,7 @@ data class WorkflowDetails(
     )]
 )
 class WorkflowInstance : BaseTenantModel() {
-    @ManyToOne
+    @ManyToOne(optional = false)
     @EmbedDto(name = "WorkflowDto")
     var workflow: Workflow? = null
     var startDateTime: LocalDateTime? = null
@@ -354,11 +354,11 @@ class WorkflowInstance : BaseTenantModel() {
     @ReadonlyDto
     var currentStep: Int? = null
 
-    @ManyToOne
+    @ManyToOne(optional = false)
     @EmbedDto(name = "CustomerDto")
     var customer: Customer? = null
 
-    @ManyToOne
+    @ManyToOne(optional = false)
     @EmbedDto(name = "UserDto")
     var assignedTo: User? = null
 

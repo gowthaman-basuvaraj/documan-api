@@ -5,6 +5,7 @@ import com.hanggrian.kotlinpoet.classNamed
 import com.squareup.kotlinpoet.*
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.jvm.throws
+import io.javalin.http.BadRequestResponse
 import io.javalin.http.NotFoundResponse
 import jakarta.persistence.ManyToOne
 import java.io.File
@@ -106,6 +107,7 @@ class DtoProcessor : AbstractProcessor() {
                             val className = ve.asType().asTypeName() as ClassName
                             className.simpleName
                         }) //a temp hack
+                        .addImport("io.javalin.http", "BadRequestResponse", "NotFoundResponse")
                         .addType(
                             TypeSpec.classBuilder(fileName)
                                 .primaryConstructor(FunSpec.constructorBuilder().apply {
@@ -117,25 +119,27 @@ class DtoProcessor : AbstractProcessor() {
 
                                         if (isRef != null) {
                                             val cn = varType.asTypeName() as ClassName
+                                            val isOptional = isOptional(variableElement)
+
                                             if (isEmb) {
                                                 val emb = getEmbed(variableElement)
                                                 if (emb.name.isEmpty()) {
 
                                                     addParameter(
                                                         varName,
-                                                        classNamed("$pkg.${cn.simpleName}").copy(nullable = true)
+                                                        classNamed("$pkg.${cn.simpleName}").copy(nullable = isOptional)
                                                     )
                                                 } else {
 
                                                     addParameter(
                                                         varName,
-                                                        classNamed("$pkg.dto.${emb.name}").copy(nullable = true)
+                                                        classNamed("$pkg.dto.${emb.name}").copy(nullable = isOptional)
                                                     )
                                                 }
                                             } else {
                                                 addParameter(
                                                     varName,
-                                                    classNamed("$pkg.dto.${cn.simpleName}Id").copy(nullable = true)
+                                                    classNamed("$pkg.dto.${cn.simpleName}Id").copy(nullable = isOptional)
                                                 )
                                             }
                                         } else {
@@ -163,20 +167,21 @@ class DtoProcessor : AbstractProcessor() {
 
                                         if (isRef != null) {
                                             val cn = varType as ClassName
+                                            val isOptional = isOptional(variableElement)
                                             if (isEmb) {
                                                 val emb = getEmbed(variableElement)
                                                 if (emb.name.isEmpty()) {
                                                     addProperty(
                                                         PropertySpec.builder(
                                                             varName,
-                                                            classNamed("$pkg.${cn.simpleName}").copy(nullable = true)
+                                                            classNamed("$pkg.${cn.simpleName}").copy(nullable = isOptional)
                                                         ).initializer(varName).build()
                                                     )
                                                 } else {
                                                     addProperty(
                                                         PropertySpec.builder(
                                                             varName,
-                                                            classNamed("$pkg.dto.${emb.name}").copy(nullable = true)
+                                                            classNamed("$pkg.dto.${emb.name}").copy(nullable = isOptional)
                                                         ).initializer(varName).build()
                                                     )
                                                 }
@@ -184,7 +189,7 @@ class DtoProcessor : AbstractProcessor() {
                                                 addProperty(
                                                     PropertySpec.builder(
                                                         varName,
-                                                        classNamed("$pkg.dto.${cn.simpleName}Id").copy(nullable = true)
+                                                        classNamed("$pkg.dto.${cn.simpleName}Id").copy(nullable = isOptional)
                                                     ).initializer(varName).build()
                                                 )
                                             }
@@ -210,7 +215,6 @@ class DtoProcessor : AbstractProcessor() {
                             FunSpec.builder("to$fileName")
                                 .receiver(targetEntity.asType().asTypeName())
                                 .returns(TypeVariableName(fileName))
-                                .throws(NotFoundResponse::class)
                                 .addStatement("return $fileName(${makeCallStr(variables, isReadDto)})").build()
                         )
                         .addFunction(
@@ -225,14 +229,25 @@ class DtoProcessor : AbstractProcessor() {
                                             val type = className.simpleName
                                             if (isEmb) {
                                                 val emb = getEmbed(ve)
+                                                val nullable = isOptional(ve)
                                                 if (emb.name.isEmpty()) {
                                                     addStatement("this.${ve.simpleName} = dto.${ve.simpleName}")
                                                 } else {
-                                                    addStatement("""this.${ve.simpleName} = ${type}().apply {
+                                                    if (nullable) {
+                                                        addStatement(
+                                                            """this.${ve.simpleName} = ${type}().apply {
                                                         |   if(dto.${ve.simpleName} != null) {
                                                         |       from${emb.name}(dto.${ve.simpleName})
                                                         |   }
-                                                        |} """.trimMargin())
+                                                        |} """.trimMargin()
+                                                        )
+                                                    } else {
+                                                        addStatement(
+                                                            """this.${ve.simpleName} = ${type}().apply {
+                                                        |       from${emb.name}(dto.${ve.simpleName} ?: throw BadRequestResponse("${ve.simpleName} is required"))
+                                                        |} """.trimMargin()
+                                                        )
+                                                    }
                                                 }
                                             } else {
                                                 addStatement("this.${ve.simpleName} = dto.${ve.simpleName}?.to${type}()")
@@ -271,6 +286,10 @@ class DtoProcessor : AbstractProcessor() {
 
     private fun getEmbed(variableElement: VariableElement): EmbedDto {
         return variableElement.getAnnotation(EmbedDto::class.java)
+    }
+
+    private fun isOptional(variableElement: VariableElement): Boolean {
+        return isManyToOne(variableElement) != null && variableElement.getAnnotation(ManyToOne::class.java).optional
     }
 
     @OptIn(DelicateKotlinPoetApi::class)
@@ -348,16 +367,26 @@ class DtoProcessor : AbstractProcessor() {
             if (isRef != null) {
                 val className = ve.asType().asTypeName() as ClassName
                 val type = className.simpleName
+                val nullable = isOptional(ve)
 
                 if (isEmb) {
                     val emb = getEmbed(ve)
                     if (emb.name.isEmpty()) {
                         "${ve.simpleName} = this.${ve.simpleName}"
                     } else {
-                        "${ve.simpleName} = this.${ve.simpleName}?.to${type}Dto()"
+                        if (nullable)
+                            "${ve.simpleName} = this.${ve.simpleName}?.to${type}Dto()"
+                        else
+                            """${ve.simpleName} = this.${ve.simpleName}?.to${type}Dto() ?: throw BadRequestResponse("${ve.simpleName} is required")"""
                     }
                 } else {
-                    "${ve.simpleName} = this.${ve.simpleName}?.toId()"
+                    if(nullable) {
+                        "${ve.simpleName} = this.${ve.simpleName}?.toId()"
+                    }
+
+                    else {
+                        """${ve.simpleName} = this.${ve.simpleName}?.toId()  ?: throw BadRequestResponse("${ve.simpleName} is required")"""
+                    }
                 }
             } else {
                 "${ve.simpleName} = this.${ve.simpleName}"
