@@ -188,7 +188,8 @@ fun main() {
                         get("", SystemWorkflowCtrl::getAll)
                         post("", SystemWorkflowCtrl::save)
                         post("/{id}", SystemWorkflowCtrl::update)
-                        delete("", SystemWorkflowCtrl::delete)
+                        get("/{id}", SystemWorkflowCtrl::getOne)
+                        delete("/{id}", SystemWorkflowCtrl::delete)
                     }
                 }
             }
