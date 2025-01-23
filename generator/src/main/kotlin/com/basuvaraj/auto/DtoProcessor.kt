@@ -375,9 +375,9 @@ class DtoProcessor : AbstractProcessor() {
                         "${ve.simpleName} = this.${ve.simpleName}"
                     } else {
                         if (nullable)
-                            "${ve.simpleName} = this.${ve.simpleName}?.to${type}Dto()"
+                            "${ve.simpleName} = this.${ve.simpleName}?.to${emb.name}()"
                         else
-                            """${ve.simpleName} = this.${ve.simpleName}?.to${type}Dto() ?: throw BadRequestResponse("${ve.simpleName} is required")"""
+                            """${ve.simpleName} = this.${ve.simpleName}?.to${emb.name}() ?: throw BadRequestResponse("${ve.simpleName} is required")"""
                     }
                 } else {
                     if(nullable) {
