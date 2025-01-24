@@ -214,6 +214,7 @@ fun main() {
                 if (wfId != null) {
                     val wf = database.find(Workflow::class.java, wfId) ?: return
                     c.totalSteps = wf.workflowSteps.size
+                    c.currentStep = 0
                     logger.warn("Updated Task Steps with ${c.totalSteps}")
                     c.update()
                 }

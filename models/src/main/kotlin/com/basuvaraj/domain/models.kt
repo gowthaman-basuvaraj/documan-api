@@ -320,6 +320,11 @@ data class WorkflowDetails(
     val history: List<WorkflowHistory> = arrayListOf()
 )
 
+
+enum class TaskAction {
+    SAVE, NEXT
+}
+
 @Entity
 @Dto(
     extraDto = [
@@ -373,6 +378,10 @@ class WorkflowInstance : BaseTenantModel() {
     @Enumerated(EnumType.STRING)
     @ReadonlyDto
     var workflowStatus: WorkflowStatus = WorkflowStatus.PENDING
+
+    @Enumerated(EnumType.STRING)
+    @ReadonlyDto
+    var lastAction: TaskAction? = null
 
     @DbJsonB
     @ReadonlyDto

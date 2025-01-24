@@ -1,10 +1,7 @@
 package com.basuvaraj.controllers.tenant
 
-import com.basuvaraj.domain.DocumentType
+import com.basuvaraj.domain.*
 import com.basuvaraj.domain.Session.database
-import com.basuvaraj.domain.WorkflowHistory
-import com.basuvaraj.domain.WorkflowInstance
-import com.basuvaraj.domain.WorkflowStatus
 import com.basuvaraj.domain.dto.TaskDetailsDto
 import com.basuvaraj.domain.dto.toTaskDetailsDto
 import io.javalin.http.BadRequestResponse
@@ -14,10 +11,6 @@ import io.javalin.http.bodyAsClass
 import io.javalin.openapi.*
 import org.apache.commons.logging.LogFactory
 import java.time.LocalDateTime
-
-enum class TaskAction {
-    SAVE, NEXT
-}
 
 data class TaskNext(
     val action: TaskAction = TaskAction.NEXT,
@@ -120,7 +113,6 @@ object TasksStepCtrl {
         when (nextStatus) {
             WorkflowStatus.STARTED -> {
                 wi.startedOn = LocalDateTime.now()
-                wi.totalSteps = wf.workflowSteps.size
             }
 
             WorkflowStatus.COMPLETED -> {
@@ -135,13 +127,28 @@ object TasksStepCtrl {
                 logger.debug("step $nextStatus is not of interest")
             }
         }
-        wi.currentStep = tn.step.stepId
+        wi.lastAction = tn.action
+
         if (tn.action == TaskAction.NEXT) {
-            if (tn.status != WorkflowStatus.BLOCKED && tn.status != WorkflowStatus.COMPLETED) {
-                wi.nextStep = tn.step.stepId + 1
-            } else if(tn.status == WorkflowStatus.COMPLETED){
-                wi.nextStep = null
+            when (tn.status) {
+                WorkflowStatus.COMPLETED -> {
+                    wi.currentStep = null
+                    wi.nextStep = null
+                }
+
+                WorkflowStatus.BLOCKED -> {
+                    wi.currentStep = tn.step.stepId
+                    wi.nextStep = tn.step.stepId + 1
+                }
+
+                else -> {
+                    wi.currentStep = tn.step.stepId + 1
+                    wi.nextStep = tn.step.stepId + 2
+                }
             }
+        } else {
+            wi.currentStep = tn.step.stepId
+            wi.nextStep = tn.step.stepId + 1
         }
         wi.save()
         ctx.json(wi.toTaskDetailsDto())
