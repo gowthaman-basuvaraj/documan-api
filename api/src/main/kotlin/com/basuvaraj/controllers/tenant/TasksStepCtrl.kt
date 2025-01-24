@@ -103,9 +103,9 @@ object TasksStepCtrl {
             history = wi.workflowDetails.history + WorkflowHistory(
                 stepId = tn.step.stepId,
                 name = tn.step.name,
-                startedOn = tn.step.startedOn,
-                blockedOn = tn.step.blockedOn,
-                completedOn = tn.step.completedOn,
+                startedOn = if (nextStatus == WorkflowStatus.STARTED) LocalDateTime.now() else null,
+                blockedOn = if (nextStatus == WorkflowStatus.BLOCKED) LocalDateTime.now() else null,
+                completedOn = if (nextStatus == WorkflowStatus.COMPLETED) LocalDateTime.now() else null,
                 workflowStep = tn.step.workflowStep
             ),
         )
