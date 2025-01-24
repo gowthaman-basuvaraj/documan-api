@@ -232,6 +232,7 @@ class Customer : BaseTenantModel() {
 @Api(paths = [Path("/api/tenant/person", name = "Customer Contact", readDto = "CustomerPersonViewDto")])
 class CustomerPerson : BaseTenantModel() {
     @ManyToOne(optional = false)
+    @DbDefault("0")
     var customer: Customer? = null
     var name: String = ""
     @DbArray
@@ -257,6 +258,7 @@ open class Document : BaseTenantModel() {
     var person: CustomerPerson? = null
 
     @ManyToOne(optional = false)
+    @DbDefault("0")
     var customer: Customer? = null
 }
 
@@ -335,6 +337,7 @@ data class WorkflowDetails(
 class WorkflowInstance : BaseTenantModel() {
     @ManyToOne(optional = false)
     @EmbedDto(name = "TenantWorkflowViewDto")
+    @DbDefault("0")
     var workflow: Workflow? = null
     var startDateTime: LocalDateTime? = null
 
@@ -354,12 +357,17 @@ class WorkflowInstance : BaseTenantModel() {
     @ReadonlyDto
     var currentStep: Int? = null
 
+    @ReadonlyDto
+    var nextStep: Int? = null
+
     @ManyToOne(optional = false)
     @EmbedDto(name = "CustomerViewDto")
+    @DbDefault("0")
     var customer: Customer? = null
 
     @ManyToOne(optional = false)
     @EmbedDto(name = "UserViewDto")
+    @DbDefault("0")
     var assignedTo: User? = null
 
     @Enumerated(EnumType.STRING)

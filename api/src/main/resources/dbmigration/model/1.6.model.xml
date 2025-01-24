@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<migration xmlns="http://ebean-orm.github.io/xml/ns/dbmigration">
+    <changeSet type="apply">
+        <alterColumn columnName="customer_id" tableName="customer_person" currentType="bigint" defaultValue="'0'" notnull="true" currentNotnull="false"/>
+        <alterColumn columnName="customer_id" tableName="document" currentType="bigint" defaultValue="'0'" notnull="true" currentNotnull="false"/>
+        <alterColumn columnName="workflow_id" tableName="workflow_instance" currentType="bigint" defaultValue="'0'" notnull="true" currentNotnull="false"/>
+        <alterColumn columnName="customer_id" tableName="workflow_instance" currentType="bigint" defaultValue="'0'" notnull="true" currentNotnull="false"/>
+        <alterColumn columnName="assigned_to_id" tableName="workflow_instance" currentType="bigint" defaultValue="'0'" notnull="true" currentNotnull="false"/>
+        <addColumn tableName="workflow_instance">
+            <column name="next_step" type="integer"/>
+        </addColumn>
+    </changeSet>
+</migration>

@@ -136,6 +136,13 @@ object TasksStepCtrl {
             }
         }
         wi.currentStep = tn.step.stepId
+        if (tn.action == TaskAction.NEXT) {
+            if (tn.status != WorkflowStatus.BLOCKED && tn.status != WorkflowStatus.COMPLETED) {
+                wi.nextStep = tn.step.stepId + 1
+            } else if(tn.status == WorkflowStatus.COMPLETED){
+                wi.nextStep = null
+            }
+        }
         wi.save()
         ctx.json(wi.toTaskDetailsDto())
     }
