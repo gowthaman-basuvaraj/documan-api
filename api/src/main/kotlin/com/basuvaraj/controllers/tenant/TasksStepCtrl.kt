@@ -1,5 +1,6 @@
 package com.basuvaraj.controllers.tenant
 
+import com.basuvaraj.domain.DocumentType
 import com.basuvaraj.domain.Session.database
 import com.basuvaraj.domain.WorkflowHistory
 import com.basuvaraj.domain.WorkflowInstance
@@ -14,7 +15,12 @@ import io.javalin.openapi.*
 import org.apache.commons.logging.LogFactory
 import java.time.LocalDateTime
 
+enum class TaskAction {
+    SAVE, NEXT
+}
+
 data class TaskNext(
+    val action: TaskAction = TaskAction.NEXT,
     val step: WorkflowHistory,
     val status: WorkflowStatus,
 )
@@ -57,11 +63,21 @@ object TasksStepCtrl {
         val lastStep = wf.workflowSteps.last()
         val firstStep = wf.workflowSteps.first()
         val docsOK = wfStep.requiredDocs.size == tn.step.workflowStep.requiredDocs.filter { it.documentId != null }.size
-        if (!docsOK) throw BadRequestResponse("docs mismatch")
-        //todo: do more through check
-        //move from pending to started
-        //started to blocked
-        //or started to completed (only if last step)
+        if (!docsOK && tn.action == TaskAction.NEXT) throw BadRequestResponse("docs mismatch")
+        for (reqDoc in wfStep.requiredDocs) {
+            for (sntDoc in tn.step.workflowStep.requiredDocs) {
+                if (reqDoc.docType == sntDoc.docType) {
+                    val dt = database.find(DocumentType::class.java)
+                        .where()
+                        .eq("name", reqDoc.docType)
+                        .findOne() ?: throw BadRequestResponse("documentType not found for ${reqDoc.docType}")
+                    if (dt.isPersonal && sntDoc.personId == null) {
+                        throw BadRequestResponse("person is required for personal document type")
+                    }
+                }
+
+            }
+        }
         val nextStatus = tn.status
         val currStatus = wi.workflowStatus
         if (nextStatus == WorkflowStatus.STARTED) {
