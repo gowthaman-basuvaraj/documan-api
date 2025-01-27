@@ -22,7 +22,10 @@ enum class CustomerType {
 }
 
 data class Tags(val tags: List<String>)
-data class Comment(var text: String, val at: LocalDateTime, var by: String, var url: String? = null)
+data class Comment(var text: String,
+                   val at: LocalDateTime = LocalDateTime.now(),
+                   var by: String = Session.currentUser(),
+                   var url: String? = null)
 data class Attribute(
     val name: String,
     val description: String,
@@ -312,6 +315,7 @@ data class WorkflowHistory(
     val startedOn: LocalDateTime?,
     val completedOn: LocalDateTime?,
     val blockedOn: LocalDateTime?,
+    val description: String? = null,
     val comments: List<Comment> = arrayListOf()
 )
 

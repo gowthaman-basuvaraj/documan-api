@@ -12,10 +12,12 @@ import io.javalin.openapi.*
 import org.apache.commons.logging.LogFactory
 import java.time.LocalDateTime
 
-data class TaskNext(
+data class TaskStep(
     val action: TaskAction = TaskAction.NEXT,
     val step: WorkflowHistory,
     val status: WorkflowStatus,
+    val comment: Comment? = null,
+    val description: String = ""
 )
 
 object TasksStepCtrl {
@@ -28,7 +30,7 @@ object TasksStepCtrl {
         operationId = "nextStep",
         description = "move task to next step",
         tags = ["Task"],
-        requestBody = OpenApiRequestBody(content = [OpenApiContent(TaskNext::class)]),
+        requestBody = OpenApiRequestBody(content = [OpenApiContent(TaskStep::class)]),
         responses = [
             OpenApiResponse("400", description = "invalid step details"),
             OpenApiResponse("404", description = "task not found"),
@@ -39,7 +41,7 @@ object TasksStepCtrl {
         )
     fun next(ctx: Context) {
         val taskId = ctx.pathParam("id")
-        val tn = ctx.bodyAsClass<TaskNext>()
+        val tn = ctx.bodyAsClass<TaskStep>()
         val wi = database.find(WorkflowInstance::class.java, taskId) ?: throw NotFoundResponse("task not found")
         //no history, or step = prev + 1
         val isStepOK =
@@ -106,7 +108,9 @@ object TasksStepCtrl {
                 startedOn = if (nextStatus == WorkflowStatus.STARTED) LocalDateTime.now() else null,
                 blockedOn = if (nextStatus == WorkflowStatus.BLOCKED) LocalDateTime.now() else null,
                 completedOn = if (nextStatus == WorkflowStatus.COMPLETED) LocalDateTime.now() else null,
-                workflowStep = tn.step.workflowStep
+                workflowStep = tn.step.workflowStep,
+                comments = if (tn.comment == null) emptyList() else listOf(tn.comment),
+                description = tn.description
             ),
         )
         wi.workflowStatus = nextStatus
@@ -128,6 +132,9 @@ object TasksStepCtrl {
             }
         }
         wi.lastAction = tn.action
+        if (tn.comment != null) {
+            wi.comments += tn.comment
+        }
 
         if (tn.action == TaskAction.NEXT) {
             when (tn.status) {
