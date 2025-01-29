@@ -105,7 +105,7 @@ open class BaseModel : SimpleBaseModel() {
 
     @DbJsonB
     @ReadonlyDto
-    var comments: MutableSet<Comment> = hashSetOf()
+    var comments: Set<Comment> = hashSetOf()
 
     @DbJsonB
     @ReadonlyDto
