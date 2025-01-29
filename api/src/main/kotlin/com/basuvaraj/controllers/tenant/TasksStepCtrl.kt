@@ -53,6 +53,11 @@ object TasksStepCtrl {
 
         val lastStep = wf.workflowSteps.last()
         val firstStep = wf.workflowSteps.first()
+        if(tn.step.stepId == firstStep.idx){
+            if(tn.status != WorkflowStatus.STARTED){
+                throw BadRequestResponse("status should be STARTED for first step")
+            }
+        }
         val docsOK = wfStep.requiredDocs.size == tn.step.workflowStep.requiredDocs.filter { it.documentId != null }.size
         if (!docsOK && tn.action == TaskAction.NEXT) throw BadRequestResponse("docs mismatch")
         for (reqDoc in wfStep.requiredDocs) {

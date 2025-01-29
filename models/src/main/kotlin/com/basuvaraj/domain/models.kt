@@ -47,7 +47,12 @@ data class Comment(
     val at: LocalDateTime = LocalDateTime.now(),
     var by: String = Session.currentUser(),
     var url: String? = null
-)
+) : Comparable<Comment> {
+    override fun compareTo(other: Comment): Int {
+        return at.compareTo(other.at)
+    }
+
+}
 
 data class Attribute(
     val name: String,
@@ -100,7 +105,7 @@ open class BaseModel : SimpleBaseModel() {
 
     @DbJsonB
     @ReadonlyDto
-    var comments: List<Comment> = arrayListOf()
+    var comments: MutableSet<Comment> = hashSetOf()
 
     @DbJsonB
     @ReadonlyDto
