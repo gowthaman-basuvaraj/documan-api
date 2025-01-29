@@ -2,6 +2,11 @@ package com.basuvaraj.domain
 
 import com.basuvaraj.auto.*
 import com.basuvaraj.config.auto.DbOp
+import com.fasterxml.jackson.core.JsonParser
+import com.fasterxml.jackson.databind.DeserializationContext
+import com.fasterxml.jackson.databind.JsonDeserializer
+import com.fasterxml.jackson.databind.JsonNode
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import io.ebean.Model
 import io.ebean.annotation.*
 import io.ebean.annotation.Index
@@ -22,10 +27,28 @@ enum class CustomerType {
 }
 
 data class Tags(val tags: List<String>)
-data class Comment(var text: String,
-                   val at: LocalDateTime = LocalDateTime.now(),
-                   var by: String = Session.currentUser(),
-                   var url: String? = null)
+class CommentDeserializer : JsonDeserializer<Comment>() {
+    override fun deserialize(p0: JsonParser, p1: DeserializationContext): Comment {
+        val node = p0.readValueAsTree<JsonNode>();
+        return Comment(
+            text = node.get("text").textValue(),
+            url = node.get("url")?.run {
+                if (this.isNull) null
+                else this.textValue()
+            }
+        )
+    }
+
+}
+
+@JsonDeserialize(using = CommentDeserializer::class)
+data class Comment(
+    var text: String,
+    val at: LocalDateTime = LocalDateTime.now(),
+    var by: String = Session.currentUser(),
+    var url: String? = null
+)
+
 data class Attribute(
     val name: String,
     val description: String,
@@ -238,9 +261,11 @@ class CustomerPerson : BaseTenantModel() {
     @DbDefault("0")
     var customer: Customer? = null
     var name: String = ""
+
     @DbArray
     @DbDefault("{}")
     var phones: List<String> = arrayListOf()
+
     @DbArray
     @DbDefault("{}")
     var emails: List<String> = arrayListOf()
