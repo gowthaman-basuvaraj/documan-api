@@ -120,7 +120,7 @@ object TasksStepCtrl {
             }
         }
         wi.lastAction = tn.action
-        if (tn.comment != null) {
+        if (tn.comment != null && tn.comment.text.isNotEmpty()) {
             wi.comments += tn.comment
         }
 
