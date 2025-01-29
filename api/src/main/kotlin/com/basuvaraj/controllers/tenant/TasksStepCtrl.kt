@@ -43,11 +43,7 @@ object TasksStepCtrl {
         val taskId = ctx.pathParam("id")
         val tn = ctx.bodyAsClass<TaskStep>()
         val wi = database.find(WorkflowInstance::class.java, taskId) ?: throw NotFoundResponse("task not found")
-        //no history, or step = prev + 1
-        val isStepOK =
-            (wi.workflowDetails.history.isEmpty() && tn.step.stepId == 1)
-                    || tn.step.stepId == wi.workflowDetails.history.last().stepId + 1
-        if (!isStepOK) throw BadRequestResponse("step ${tn.step.stepId} is not valid")
+
         val wf = wi.workflow ?: throw NotFoundResponse("workflow not found")
         val wfAllSteps = wf.workflowSteps
         if (wfAllSteps.isEmpty()) throw BadRequestResponse("no steps found for workflow")
