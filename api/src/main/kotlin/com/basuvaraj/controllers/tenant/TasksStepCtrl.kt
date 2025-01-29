@@ -58,8 +58,12 @@ object TasksStepCtrl {
                 throw BadRequestResponse("status should be STARTED for first step")
             }
         }
-        val docsOK = wfStep.requiredDocs.size == tn.step.workflowStep.requiredDocs.filter { it.documentId != null }.size
-        if (!docsOK && tn.action == TaskAction.NEXT) throw BadRequestResponse("docs mismatch")
+        val uploadedCount = tn.step.workflowStep.requiredDocs.filter { it.documentId != null }.size
+        val requiredCount = wfStep.requiredDocs.size
+        val docsOK = requiredCount == uploadedCount
+        if (!docsOK && tn.action == TaskAction.NEXT)
+            throw BadRequestResponse("required $requiredCount documents, but $uploadedCount is sent")
+
         for (reqDoc in wfStep.requiredDocs) {
             for (sntDoc in tn.step.workflowStep.requiredDocs) {
                 if (reqDoc.docType == sntDoc.docType) {
