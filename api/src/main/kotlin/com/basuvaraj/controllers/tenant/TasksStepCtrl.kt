@@ -71,14 +71,6 @@ object TasksStepCtrl {
         }
         val nextStatus = tn.status
         val currStatus = wi.workflowStatus
-        if (nextStatus == WorkflowStatus.STARTED) {
-            if (currStatus != WorkflowStatus.PENDING) {
-                throw BadRequestResponse("step ${tn.step.stepId} is not pending, so cannot be started")
-            }
-            if (tn.step.stepId != firstStep.idx) {
-                throw BadRequestResponse("step ${tn.step.stepId} is not first step, cannot be started")
-            }
-        }
         if (nextStatus == WorkflowStatus.COMPLETED) {
             if (currStatus != WorkflowStatus.STARTED &&
                 currStatus != WorkflowStatus.BLOCKED
