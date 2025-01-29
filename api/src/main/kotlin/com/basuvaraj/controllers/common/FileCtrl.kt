@@ -61,25 +61,21 @@ object FileCtrl {
         minioClientBuilder(getKey(provider), store)
     }
 
-    private fun upload(f: InputStream, objStore: String, name: String, provider: String): String? {
+    private fun upload(f: InputStream, objStore: String, name: String, provider: String): String {
         val fn = File.createTempFile("save", name).apply {
             writeBytes(f.readAllBytes())
         }
-        try {
-            minioClient(provider, objStore).uploadObject(
-                UploadObjectArgs.builder()
-                    .bucket(objStore)
-                    .`object`(name)
-                    .filename(fn.absolutePath)
-                    .build()
-            )
-            val remoteUrl = getKey(provider).remoteUrl.replace("%store%", objStore).replace("%name%", name)
+        minioClient(provider, objStore).uploadObject(
+            UploadObjectArgs.builder()
+                .bucket(objStore)
+                .`object`(name)
+                .filename(fn.absolutePath)
+                .build()
+        )
+        val remoteUrl = getKey(provider).remoteUrl.replace("%store%", objStore).replace("%name%", name)
 
-            return remoteUrl
-        } catch (e: Exception) {
-            logger.warn("Error in file upload $provider -> key[${getKey(provider)}] ${fn.absolutePath} ==> ${e.message} => ObjStore[${objStore}]", e)
-        }
-        return null
+        return remoteUrl
+
     }
 
     @OpenApi(
@@ -102,13 +98,17 @@ object FileCtrl {
     )
     fun uploadFile(it: Context) {
         val file = it.uploadedFile("file") ?: throw BadRequestResponse("file not uploaded")
-        val url = upload(
-            file.content(),
-            "documan",
-            file.filename(),
-            "hetzner"
-        ) ?: throw BadRequestResponse("file upload failed")
-        it.json(FileUploadResponse(url))
+        try {
+            val url = upload(
+                file.content(),
+                "documan",
+                file.filename(),
+                "hetzner"
+            )
+            it.json(FileUploadResponse(url))
+        } catch (e: Exception) {
+            throw BadRequestResponse(e.message ?: "Exception in file Upload, Try Again")
+        }
     }
 
 }
