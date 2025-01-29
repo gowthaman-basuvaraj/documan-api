@@ -42,6 +42,7 @@ object TasksStepCtrl {
     fun next(ctx: Context) {
         val taskId = ctx.pathParam("id")
         val tn = ctx.bodyAsClass<TaskStep>()
+        logger.warn("TaskStep for $taskId => $tn")
         val wi = database.find(WorkflowInstance::class.java, taskId) ?: throw NotFoundResponse("task not found")
 
         val wf = wi.workflow ?: throw NotFoundResponse("workflow not found")
