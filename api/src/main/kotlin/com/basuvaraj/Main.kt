@@ -128,6 +128,7 @@ fun main() {
                         post("/{id}/comment", TaskCtrl::addComment)
                         post("/{id}/tags", TaskCtrl::manageTags)
                         post("{id}/next", TasksStepCtrl::next)
+                        post("{id}/view", TasksStepCtrl::view)
                     }
                     path("/person") {
                         get("", CustomerContactCtrl::getAll)

@@ -346,6 +346,7 @@ data class WorkflowHistory(
     val completedOn: LocalDateTime?,
     val blockedOn: LocalDateTime?,
     val description: String? = null,
+    val status: WorkflowStatus? = null,
     val comments: List<Comment> = arrayListOf()
 )
 

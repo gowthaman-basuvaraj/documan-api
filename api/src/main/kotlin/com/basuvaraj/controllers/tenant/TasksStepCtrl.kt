@@ -24,6 +24,45 @@ object TasksStepCtrl {
     private val logger = LogFactory.getLog(TasksStepCtrl::class.java)
 
     @OpenApi(
+        summary = "get task for viewing",
+        path = "/api/tenant/task/{id}/view",
+        methods = [HttpMethod.GET],
+        operationId = "nextStep",
+        description = "get task for viewing (deduping the history with only the latest step)",
+        tags = ["Task"],
+        responses = [
+            OpenApiResponse("404", description = "task not found"),
+            OpenApiResponse("200", [OpenApiContent(from = TaskDetailsDto::class, mimeType = "application/json")])
+        ],
+    )
+    fun view(ctx: Context) {
+        val taskId = ctx.pathParam("id")
+        val wi = database.find(WorkflowInstance::class.java, taskId) ?: throw NotFoundResponse("task not found")
+
+        val wf = wi.workflow ?: throw NotFoundResponse("workflow not found")
+
+        wi.workflowDetails = wi.workflowDetails.copy(
+            history = filterHistoryToLatest(wi.workflowDetails.history, wf)
+        )
+
+        ctx.json(wi.toTaskDetailsDto())
+
+    }
+
+    private fun filterHistoryToLatest(history: List<WorkflowHistory>, wf: Workflow): List<WorkflowHistory> {
+
+        return wf.workflowSteps.mapNotNull { step ->
+            history.filter { it.stepId == step.idx }.sortedByDescending {
+                when (it.status) {
+                    WorkflowStatus.BLOCKED -> it.blockedOn
+                    WorkflowStatus.COMPLETED -> it.completedOn
+                    null, WorkflowStatus.STARTED, WorkflowStatus.PENDING -> it.startedOn
+                }
+            }.firstOrNull()
+        }
+    }
+
+    @OpenApi(
         summary = "move task to next step",
         path = "/api/tenant/task/{id}/next",
         methods = [HttpMethod.POST],
@@ -54,8 +93,8 @@ object TasksStepCtrl {
 
         val lastStep = wf.workflowSteps.last()
         val firstStep = wf.workflowSteps.first()
-        if(tn.step.stepId == firstStep.idx){
-            if(tn.status != WorkflowStatus.STARTED){
+        if (tn.step.stepId == firstStep.idx) {
+            if (tn.status != WorkflowStatus.STARTED) {
                 throw BadRequestResponse("status should be STARTED for first step")
             }
         }
@@ -108,7 +147,8 @@ object TasksStepCtrl {
                 completedOn = if (nextStatus == WorkflowStatus.COMPLETED) LocalDateTime.now() else null,
                 workflowStep = tn.step.workflowStep,
                 comments = if (tn.comment == null) emptyList() else listOf(tn.comment),
-                description = tn.description
+                description = tn.description,
+                status = nextStatus
             ),
         )
         wi.workflowStatus = nextStatus
@@ -151,8 +191,8 @@ object TasksStepCtrl {
                     wi.nextStep = tn.step.stepId + 2
                 }
             }
-        } else if(tn.action == TaskAction.BACK) {
-            if(tn.step.stepId == firstStep.idx){
+        } else if (tn.action == TaskAction.BACK) {
+            if (tn.step.stepId == firstStep.idx) {
                 throw BadRequestResponse("cannot go back from first step")
             }
             wi.currentStep = tn.step.stepId - 1
