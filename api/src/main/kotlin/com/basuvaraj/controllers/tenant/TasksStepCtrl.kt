@@ -151,6 +151,12 @@ object TasksStepCtrl {
                     wi.nextStep = tn.step.stepId + 2
                 }
             }
+        } else if(tn.action == TaskAction.BACK) {
+            if(tn.step.stepId == firstStep.idx){
+                throw BadRequestResponse("cannot go back from first step")
+            }
+            wi.currentStep = tn.step.stepId - 1
+            wi.nextStep = tn.step.stepId
         } else {
             wi.currentStep = tn.step.stepId
             wi.nextStep = tn.step.stepId + 1

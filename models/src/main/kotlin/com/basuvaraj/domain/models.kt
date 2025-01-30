@@ -356,7 +356,7 @@ data class WorkflowDetails(
 
 
 enum class TaskAction {
-    SAVE, NEXT
+    SAVE, NEXT, BACK
 }
 
 @Entity
