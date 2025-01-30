@@ -325,6 +325,7 @@ class ApiProcessor : AbstractProcessor() {
         append(
             """
                                 |val t = ctx.bodyAsClass(Comment::class.java)
+                                |logger.warn("adding comment [{}] to [$entityName] Id [{}]", t, ctx.pathParam("id")) 
                                 |val d = database.find($clsName::class.java, ctx.pathParam("id")) ?: throw NotFoundResponse()
                                 |d.comments += listOf(t)
                                 |database.update(d)
@@ -357,6 +358,7 @@ class ApiProcessor : AbstractProcessor() {
         append(
             """
                                     |val t = ctx.bodyAsClass(Tags::class.java)
+                                    |logger.warn("adding tags [{}] to [$entityName] Id [{}]", t, ctx.pathParam("id"))
                                     |val d = database.find($clsName::class.java, ctx.pathParam("id")) ?: throw NotFoundResponse()
                                     |d.tags = t.tags
                                     |database.update(d)
