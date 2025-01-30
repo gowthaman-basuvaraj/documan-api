@@ -141,7 +141,7 @@ class ApiProcessor : AbstractProcessor() {
                 addMember("summary = %S", "Update a $entityName")
                 addMember("operationId = %S", "update$simpleName")
                 addMember("path = %S", "${path.path}/{id}")
-                addMember("pathParams = %L", "[OpenApiParam(name = \"id\", required = true)]")
+                addMember("pathParams = %L", "[OpenApiParam(name = \"id\", required = true, description = \"id of task\")]")
                 addMember("tags = %L", "[\"$simpleName\"]")
                 addMember("methods = %L", "[HttpMethod.POST]")
                 addMember(
@@ -218,7 +218,7 @@ class ApiProcessor : AbstractProcessor() {
                 addMember("operationId = %S", "delete$simpleName")
                 addMember("path = %S", "${path.path}/{id}")
                 addMember("tags = %L", "[\"$simpleName\"]")
-                addMember("pathParams = %L", "[OpenApiParam(name = \"id\", required = true)]")
+                addMember("pathParams = %L", "[OpenApiParam(name = \"id\", required = true, description = \"id of task\")]")
                 addMember("methods = %L", "[HttpMethod.DELETE]")
                 addMember(
                     "responses = %L", "[OpenApiResponse(\"200\", [OpenApiContent(from = ${viewDto}::class, mimeType = \"application/json\")])]"
@@ -313,7 +313,7 @@ class ApiProcessor : AbstractProcessor() {
                 addMember("operationId = %S", "addCommentTo$simpleName")
                 addMember("path = %S", "${path.path}/{id}/comment")
                 addMember("tags = %L", "[\"$simpleName\"]")
-                addMember("pathParams = %L", "[OpenApiParam(name = \"id\", required = true)]")
+                addMember("pathParams = %L", "[OpenApiParam(name = \"id\", required = true, description = \"id of task\")]")
                 addMember(
                     "requestBody = %L", "OpenApiRequestBody(content = [OpenApiContent(Comment::class)])"
                 )
@@ -345,7 +345,7 @@ class ApiProcessor : AbstractProcessor() {
                 addMember("operationId = %S", "manageTagsOf$simpleName")
                 addMember("path = %S", "${path.path}/{id}/tags")
                 addMember("tags = %L", "[\"$simpleName\"]")
-                addMember("pathParams = %L", "[OpenApiParam(name = \"id\", required = true)]")
+                addMember("pathParams = %L", "[OpenApiParam(name = \"id\", required = true, description = \"id of task\")]")
                 addMember(
                     "requestBody = %L", "OpenApiRequestBody(content = [OpenApiContent(Tags::class)])"
                 )
