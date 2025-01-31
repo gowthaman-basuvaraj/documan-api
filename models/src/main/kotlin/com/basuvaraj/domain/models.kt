@@ -27,21 +27,7 @@ enum class CustomerType {
 }
 
 data class Tags(val tags: List<String>)
-class CommentDeserializer : JsonDeserializer<Comment>() {
-    override fun deserialize(p0: JsonParser, p1: DeserializationContext): Comment {
-        val node = p0.readValueAsTree<JsonNode>();
-        return Comment(
-            text = node.get("text").textValue(),
-            url = node.get("url")?.run {
-                if (this.isNull) null
-                else this.textValue()
-            }
-        )
-    }
 
-}
-
-@JsonDeserialize(using = CommentDeserializer::class)
 data class Comment(
     var text: String,
     val at: LocalDateTime = LocalDateTime.now(),

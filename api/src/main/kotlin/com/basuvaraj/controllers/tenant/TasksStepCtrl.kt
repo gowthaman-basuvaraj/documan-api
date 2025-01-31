@@ -1,6 +1,7 @@
 package com.basuvaraj.controllers.tenant
 
 import com.basuvaraj.domain.*
+import com.basuvaraj.domain.Session.currentUser
 import com.basuvaraj.domain.Session.database
 import com.basuvaraj.domain.dto.TaskDetailsDto
 import com.basuvaraj.domain.dto.toTaskDetailsDto
@@ -29,8 +30,9 @@ object TasksStepCtrl {
         methods = [HttpMethod.GET],
         pathParams = [OpenApiParam("id", type = Int::class, description = "id of task")],
         operationId = "nextStep",
-        description = "get task for viewing (deduping the history with only the latest step)",
+        description = "get task for viewing (de-duping the history with only the latest step, or send detailed = true for non-dedup)",
         tags = ["Task"],
+        queryParams = [OpenApiParam("detailed", type = Boolean::class, description = "show all steps in the workflow (false by default)")],
         responses = [
             OpenApiResponse("404", description = "task not found"),
             OpenApiResponse("200", [OpenApiContent(from = TaskDetailsDto::class, mimeType = "application/json")])
@@ -38,12 +40,13 @@ object TasksStepCtrl {
     )
     fun view(ctx: Context) {
         val taskId = ctx.pathParam("id")
+        val detailed = ctx.queryParam("detailed")?.toBooleanStrictOrNull() ?: false
         val wi = database.find(WorkflowInstance::class.java, taskId) ?: throw NotFoundResponse("task not found")
 
         val wf = wi.workflow ?: throw NotFoundResponse("workflow not found")
 
         wi.workflowDetails = wi.workflowDetails.copy(
-            history = filterHistoryToLatest(wi.workflowDetails.history, wf)
+            history = if (detailed) wi.workflowDetails.history else filterHistoryToLatest(wi.workflowDetails.history, wf)
         )
 
         ctx.json(wi.toTaskDetailsDto())
@@ -173,7 +176,7 @@ object TasksStepCtrl {
         }
         wi.lastAction = tn.action
         if (tn.comment != null && tn.comment.text.isNotEmpty()) {
-            wi.comments += tn.comment
+            wi.comments += tn.comment.copy(by = currentUser(), at = LocalDateTime.now())
         }
 
         if (tn.action == TaskAction.NEXT) {
