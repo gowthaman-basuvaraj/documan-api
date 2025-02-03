@@ -2,14 +2,10 @@ package com.basuvaraj.domain
 
 import com.basuvaraj.auto.*
 import com.basuvaraj.config.auto.DbOp
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.databind.DeserializationContext
-import com.fasterxml.jackson.databind.JsonDeserializer
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import io.ebean.Model
 import io.ebean.annotation.*
 import io.ebean.annotation.Index
+import io.javalin.http.BadRequestResponse
 import jakarta.persistence.*
 import java.time.LocalDateTime
 import java.util.*
@@ -279,6 +275,26 @@ open class Document : BaseTenantModel() {
     @ManyToOne(optional = false)
     @DbDefault("0")
     var customer: Customer? = null
+
+    @PrePersist
+    fun validateBeforeSave() {
+        val dt = Session.database.find(DocumentType::class.java)
+            .where()
+            .eq("name", docType)
+            .findOne() ?: throw BadRequestResponse("docType not found for $docType")
+
+        if (dt.requiredAttr.isNotEmpty()) {
+            for (reqAttr in dt.requiredAttr) {
+                val found = attributes[reqAttr.name]?.value !== null
+                if (!found) {
+                    throw BadRequestResponse("Required Attribute ${reqAttr.name} is not present in request")
+                }
+            }
+        }
+        if (dt.isPersonal && person == null) {
+            throw BadRequestResponse("docType ${docType} is personal, must have a person associated with it")
+        }
+    }
 }
 
 data class WorkflowDocs(
