@@ -108,6 +108,7 @@ class DtoProcessor : AbstractProcessor() {
                         .addImport("io.javalin.http", "BadRequestResponse", "NotFoundResponse")
                         .addType(
                             TypeSpec.classBuilder(fileName)
+                                .addModifiers(KModifier.DATA)
                                 .primaryConstructor(FunSpec.constructorBuilder().apply {
                                     variables.forEach { variableElement ->
                                         val varName = variableElement.simpleName.toString()

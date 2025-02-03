@@ -125,6 +125,9 @@ object TasksStepCtrl {
         }
         val nextStatus = tn.status
         val currStatus = wi.workflowStatus
+        if (currStatus == WorkflowStatus.COMPLETED && tn.action == TaskAction.SAVE) {
+            throw BadRequestResponse("Cannot Send Completed Status, when Save Action")
+        }
         if (nextStatus == WorkflowStatus.COMPLETED) {
             if (currStatus != WorkflowStatus.STARTED &&
                 currStatus != WorkflowStatus.BLOCKED
@@ -202,9 +205,14 @@ object TasksStepCtrl {
             }
             wi.currentStep = tn.step.stepId - 1
             wi.nextStep = tn.step.stepId
-        } else {
+        } else { //save
             wi.currentStep = tn.step.stepId
-            wi.nextStep = tn.step.stepId + 1
+            //set this to null, if this is last step
+            if (tn.step.stepId == lastStep.idx) {
+                wi.nextStep = null
+            } else {
+                wi.nextStep = tn.step.stepId + 1
+            }
         }
         wi.save()
         ctx.json(wi.toTaskDetailsDto())

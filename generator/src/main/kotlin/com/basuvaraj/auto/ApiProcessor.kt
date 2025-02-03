@@ -79,6 +79,8 @@ class ApiProcessor : AbstractProcessor() {
                         |import $pkg.*
                         |import com.basuvaraj.domain.Session.database
                         |import com.basuvaraj.domain.Session.om
+                        |import com.basuvaraj.domain.Session.currentUser
+                        |import com.basuvaraj.domain.Session.currentTenant
                         |import com.basuvaraj.domain.Session.postEvent
                         |import com.basuvaraj.domain.Session.applyFilter
                         |import com.fasterxml.jackson.module.kotlin.readValue
@@ -121,7 +123,7 @@ class ApiProcessor : AbstractProcessor() {
             })
         append(
             """
-                            |logger.warn("asking to getOne of [$entityName], with id - [{}]", ctx.pathParam("id"))
+                            |logger.warn("Tenant[${'$'}{currentTenant()}] User[${'$'}{currentUser()}] asking to getOne of [$entityName], with id - [{}]", ctx.pathParam("id"))
                             |ctx.json(
                             |   database.find($clsName::class.java, ctx.pathParam("id"))?.to$viewDto() ?: throw NotFoundResponse()
                             |)
@@ -156,7 +158,7 @@ class ApiProcessor : AbstractProcessor() {
             """
                 |val t = ctx.bodyAsClass(${dtoName}::class.java)
                 |val id = ctx.pathParam("id")
-                |logger.warn("Updating [$entityName], Id [{}], Payload [{}]", id, t)
+                |logger.warn("Tenant[${'$'}{currentTenant()}] User[${'$'}{currentUser()}] Updating [$entityName], Id [{}], Payload [{}]", id, t)
                 |val ent = database.find($clsName::class.java, id)?.apply {
                 |                from$dtoName(t)
                 |                ${path.saveQuery}
@@ -191,7 +193,7 @@ class ApiProcessor : AbstractProcessor() {
         append(
             """
                 |val t = ctx.bodyAsClass(${dtoName}::class.java)
-                |logger.warn("saving [$entityName] with Payload[{}]", t)
+                |logger.warn("Tenant[${'$'}{currentTenant()}] User[${'$'}{currentUser()}] saving [$entityName] with Payload[{}]", t)
                 |ctx.json(
                 |    
                 |        $clsName().apply {
@@ -226,7 +228,7 @@ class ApiProcessor : AbstractProcessor() {
             })
         append(
             """
-                                |logger.warn("asking to delete of [$entityName], with id - [{}]", ctx.pathParam("id"))
+                                |logger.warn("Tenant[${'$'}{currentTenant()}] User[${'$'}{currentUser()}] asking to delete of [$entityName], with id - [{}]", ctx.pathParam("id"))
                                 |ctx.json(
                                 |   database.find($clsName::class.java, ctx.pathParam("id"))?.apply {
                                 |       delete()
@@ -282,7 +284,7 @@ class ApiProcessor : AbstractProcessor() {
                                 |val page = ctx.queryParam("page")?.toIntOrNull() ?: 1
                                 |val q = ctx.queryParam("q") ?: "{}"
                                 |val x = om.readValue<Map<String,DbFilter>>(q)
-                                |logger.warn("getAll of [$entityName] OrderBy[{}], Order[{}] Page[{}], Query[{}] -> {}", orderBy, order, page, q, x)
+                                |logger.warn("Tenant[${'$'}{currentTenant()}] User[${'$'}{currentUser()}] getAll of [$entityName] OrderBy[{}], Order[{}] Page[{}], Query[{}] -> {}", orderBy, order, page, q, x)
                                 |val records = database.find($clsName::class.java)
                                 |.apply {
                                 |   val w = this.where()
@@ -325,7 +327,7 @@ class ApiProcessor : AbstractProcessor() {
         append(
             """
                                 |val t = ctx.bodyAsClass(Comment::class.java)
-                                |logger.warn("adding comment [{}] to [$entityName] Id [{}]", t, ctx.pathParam("id")) 
+                                |logger.warn("Tenant[${'$'}{currentTenant()}] User[${'$'}{currentUser()}] adding comment [{}] to [$entityName] Id [{}]", t, ctx.pathParam("id")) 
                                 |val d = database.find($clsName::class.java, ctx.pathParam("id")) ?: throw NotFoundResponse()
                                 |d.comments += listOf(t)
                                 |database.update(d)
@@ -358,7 +360,7 @@ class ApiProcessor : AbstractProcessor() {
         append(
             """
                                     |val t = ctx.bodyAsClass(Tags::class.java)
-                                    |logger.warn("adding tags [{}] to [$entityName] Id [{}]", t, ctx.pathParam("id"))
+                                    |logger.warn("Tenant[${'$'}{currentTenant()}] User[${'$'}{currentUser()}] adding tags [{}] to [$entityName] Id [{}]", t, ctx.pathParam("id"))
                                     |val d = database.find($clsName::class.java, ctx.pathParam("id")) ?: throw NotFoundResponse()
                                     |d.tags = t.tags
                                     |database.update(d)
