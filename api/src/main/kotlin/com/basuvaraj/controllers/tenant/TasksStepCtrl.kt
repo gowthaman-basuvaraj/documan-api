@@ -29,7 +29,7 @@ object TasksStepCtrl {
         path = "/api/tenant/task/{id}/view",
         methods = [HttpMethod.GET],
         pathParams = [OpenApiParam("id", type = Int::class, description = "id of task")],
-        operationId = "nextStep",
+        operationId = "viewTask",
         description = "get task for viewing (de-duping the history with only the latest step, or send detailed = true for non-dedup)",
         tags = ["Task"],
         queryParams = [OpenApiParam("detailed", type = Boolean::class, description = "show all steps in the workflow (false by default)")],

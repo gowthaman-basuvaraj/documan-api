@@ -125,10 +125,10 @@ fun main() {
                         post("/{id}", TaskCtrl::update)
                         get("/{id}", TaskCtrl::getOne)
                         delete("/{id}", TaskCtrl::delete)
+                        post("/{id}/view", TasksStepCtrl::view)
                         post("/{id}/comment", TaskCtrl::addComment)
                         post("/{id}/tags", TaskCtrl::manageTags)
-                        post("{id}/next", TasksStepCtrl::next)
-                        post("{id}/view", TasksStepCtrl::view)
+                        post("/{id}/next", TasksStepCtrl::next)
                     }
                     path("/person") {
                         get("", CustomerContactCtrl::getAll)
