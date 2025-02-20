@@ -262,8 +262,12 @@ class CustomerPerson : BaseTenantModel() {
 }
 
 @Entity
-@Dto(extraDto = [ExtraDto(name = "DocumentViewDto", readonly = true), ExtraDto(name = "DocumentCreateDto", fields = ["attributes"])], makeDefault = false)
-@Api(paths = [Path("/api/tenant/document", dto = "DocumentCreateDto", readDto = "DocumentViewDto", addComment = true, manageTags = true)])
+@Dto(
+    extraDto = [
+        ExtraDto(name = "DocumentViewDto", readonly = true),
+        ExtraDto(name = "DocumentCreateDto", fields = ["attributes"])], makeDefault = false
+)
+@Api(paths = [Path(path = "/api/tenant/document", dto = "DocumentCreateDto", readDto = "DocumentViewDto", addComment = true, manageTags = true)])
 open class Document : BaseTenantModel() {
     var name: String = ""
     var url: String = ""
@@ -314,9 +318,9 @@ data class WorkflowStep(
 @Entity
 @Dto(
     [
-        ExtraDto("TenantWorkflowDto", ["tenant"]),
-        ExtraDto("TenantWorkflowViewDto", ["tenant"], readonly = true),
-        ExtraDto("SystemWorkflowViewDto", readonly = true)
+        ExtraDto(name = "TenantWorkflowDto", fields = ["tenant"]),
+        ExtraDto(name = "TenantWorkflowViewDto", fields = ["tenant"], readonly = true),
+        ExtraDto(name = "SystemWorkflowViewDto", readonly = true)
     ]
 )
 @Api(
