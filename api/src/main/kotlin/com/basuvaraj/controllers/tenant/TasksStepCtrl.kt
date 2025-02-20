@@ -80,9 +80,8 @@ object TasksStepCtrl {
             OpenApiResponse("404", description = "task not found"),
             OpenApiResponse("404", description = "workflow not found"),
             OpenApiResponse("200", [OpenApiContent(from = TaskDetailsDto::class, mimeType = "application/json")])
-        ],
-
-        )
+        ]
+    )
     fun next(ctx: Context) {
         val taskId = ctx.pathParam("id")
         val tn = ctx.bodyAsClass<TaskStep>()
@@ -98,16 +97,21 @@ object TasksStepCtrl {
 
         val lastStep = wf.workflowSteps.last()
         val firstStep = wf.workflowSteps.first()
+        val nextStatus = tn.status
+        val currStatus = wi.workflowStatus
+        val uploadedCount = tn.step.workflowStep.requiredDocs.filter { it.documentId != null }.size
+        val requiredCount = wfStep.requiredDocs.size
+        val docsOK = requiredCount == uploadedCount
+
         if (tn.step.stepId == firstStep.idx) {
             if (tn.status != WorkflowStatus.STARTED) {
                 throw BadRequestResponse("status should be STARTED for first step")
             }
         }
-        val uploadedCount = tn.step.workflowStep.requiredDocs.filter { it.documentId != null }.size
-        val requiredCount = wfStep.requiredDocs.size
-        val docsOK = requiredCount == uploadedCount
-        if (!docsOK && tn.action == TaskAction.NEXT)
+
+        if (!docsOK && tn.action == TaskAction.NEXT) {
             throw BadRequestResponse("required $requiredCount documents, but $uploadedCount is sent")
+        }
 
         for (reqDoc in wfStep.requiredDocs) {
             for (sntDoc in tn.step.workflowStep.requiredDocs) {
@@ -117,17 +121,16 @@ object TasksStepCtrl {
                         .eq("name", reqDoc.docType)
                         .findOne() ?: throw BadRequestResponse("documentType not found for ${reqDoc.docType}")
                     if (dt.isPersonal && sntDoc.personId == null) {
-                        throw BadRequestResponse("person is required for personal document type")
+                        throw BadRequestResponse("person is required for personal document type, ${reqDoc.docType}")
                     }
                 }
-
             }
         }
-        val nextStatus = tn.status
-        val currStatus = wi.workflowStatus
+
         if (currStatus == WorkflowStatus.COMPLETED && tn.action == TaskAction.SAVE) {
             throw BadRequestResponse("Cannot Send Completed Status, when Save Action")
         }
+
         if (nextStatus == WorkflowStatus.COMPLETED) {
             if (currStatus != WorkflowStatus.STARTED &&
                 currStatus != WorkflowStatus.BLOCKED
@@ -135,16 +138,19 @@ object TasksStepCtrl {
                 throw BadRequestResponse("step ${tn.step.stepId} is not started/blocked, so cannot be completed")
             }
         }
+
         if (nextStatus == WorkflowStatus.BLOCKED) {
             if (currStatus != WorkflowStatus.STARTED) {
                 throw BadRequestResponse("step ${tn.step.stepId} is not started, so cannot be blocked")
             }
         }
+
         if (nextStatus == WorkflowStatus.COMPLETED) {
             if (lastStep.idx != tn.step.stepId) {
                 throw BadRequestResponse("step ${tn.step.stepId} is not last step, so cannot be completed")
             }
         }
+
         wi.workflowDetails = wi.workflowDetails.copy(
             currentStatus = nextStatus,
             history = wi.workflowDetails.history + WorkflowHistory(
@@ -164,15 +170,12 @@ object TasksStepCtrl {
             WorkflowStatus.STARTED -> {
                 wi.startedOn = LocalDateTime.now()
             }
-
             WorkflowStatus.COMPLETED -> {
                 wi.completedOn = LocalDateTime.now()
             }
-
             WorkflowStatus.BLOCKED -> {
                 wi.blockedOn = LocalDateTime.now()
             }
-
             else -> {
                 logger.debug("step $nextStatus is not of interest")
             }

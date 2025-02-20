@@ -45,7 +45,7 @@ data class Attribute(
 
 
 @MappedSuperclass
-open class SimpleBaseModel : Model() {
+abstract class SimpleBaseModel : Model() {
 
     @Id
     @GeneratedValue
@@ -296,7 +296,7 @@ open class Document : BaseTenantModel() {
             }
         }
         if (dt.isPersonal && person == null) {
-            throw BadRequestResponse("docType ${docType} is personal, must have a person associated with it")
+            throw BadRequestResponse("docType $docType is personal, must have a person associated with it")
         }
     }
 }
