@@ -197,16 +197,17 @@ object Auth {
 
         val ep = getAuthEndpoint().tokenEndpoint
         val httpClient = HttpClient.newHttpClient()
+        val formData = mapOf(
+            "code" to code,
+            "redirect_uri" to redirectUri,
+            "client_id" to iamClient,
+            "grant_type" to "authorization_code",
+        )
         val req = HttpRequest.newBuilder().uri(URI.create(ep))
             .POST(
                 HttpRequest.BodyPublishers.ofString(
                     getFormDataAsString(
-                        mapOf(
-                            "code" to code,
-                            "redirect_uri" to redirectUri,
-                            "client_id" to iamClient,
-                            "grant_type" to "authorization_code",
-                        )
+                        formData
                     )
                 )
             )
@@ -214,7 +215,7 @@ object Auth {
 
         val httpResponse = httpClient.send(req, HttpResponse.BodyHandlers.ofString())
         val message = httpResponse.body()
-
+        logger.info("for code payload $formData, status ${httpResponse.statusCode()}, response $message")
         if(httpResponse.statusCode() != 200) {
             ctx.result(message).contentType(ContentType.TEXT_PLAIN).status(400)
             return
