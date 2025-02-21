@@ -255,7 +255,7 @@ class ApiProcessor : AbstractProcessor() {
                                             |OpenApiParam("orderBy", example = "createdAt"),
                                             |OpenApiParam("order", example = "asc"), 
                                             |OpenApiParam("page", example = "1", type = Int::class), 
-                                            |OpenApiParam("q", type = Map::class, example = "{\"createdAt\": {\"op\":\"LT\", \"value\":\"2024-01-01\"}, \"createdBy\": {\"op\":\"EQ\", \"value\":\"admin\"}}\""  )
+                                            |OpenApiParam("q", type = Map::class, example = "{\"createdAt\": {\"op\":\"LT\", \"value\":\"2024-01-01\"}, \"id\": {\"op\": \"CONTAINS\", \"value\": [100, 200]},  \"createdBy\": {\"op\":\"EQ\", \"value\":\"admin\"}}\""  )
                                             |]""".trimMargin()
                 )
                 addMember("tags = %L", "[\"$simpleName\"]")
