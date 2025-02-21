@@ -201,9 +201,11 @@ fun main() {
         ctx.status(400).json(mapOf("status" to false, "message" to "An Object of same name/id exists"))
     }
     app.exception(InvalidFormatException::class.java) { ife, ctx ->
+        logger.error("exception in format", ife)
         ctx.status(400).json(mapOf("status" to false, "message" to "invalid data format, ${ife.message}"))
     }
     app.exception(MissingKotlinParameterException::class.java) { ife, ctx ->
+        logger.error("exception in kotlin parameter", ife)
         ctx.status(400).json(mapOf("status" to false, "message" to "invalid data format, ${ife.parameter.name} is missing in payload"))
     }
     app.start(7654)
