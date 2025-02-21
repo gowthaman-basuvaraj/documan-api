@@ -212,7 +212,14 @@ object Auth {
             )
             .header("Content-Type", "application/x-www-form-urlencoded").build()
 
-        val message = httpClient.send(req, HttpResponse.BodyHandlers.ofString()).body()
+        val httpResponse = httpClient.send(req, HttpResponse.BodyHandlers.ofString())
+        val message = httpResponse.body()
+
+        if(httpResponse.statusCode() != 200) {
+            ctx.result(message).contentType(ContentType.TEXT_PLAIN).status(400)
+            return
+        }
+
         val atResponse = om.readValue<AuthTokenResponse>(message)
         val parsed = validateAuthToken(atResponse.accessToken)
 
