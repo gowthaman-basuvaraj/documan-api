@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<migration xmlns="http://ebean-orm.github.io/xml/ns/dbmigration">
+    <changeSet type="apply">
+        <alterColumn columnName="last_action" tableName="workflow_instance" checkConstraint="check ( last_action in ('SAVE','NEXT','BACK'))" checkConstraintName="ck_workflow_instance_last_action"/>
+    </changeSet>
+</migration>

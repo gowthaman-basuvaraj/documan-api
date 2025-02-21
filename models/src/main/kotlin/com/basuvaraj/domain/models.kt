@@ -5,6 +5,7 @@ import com.basuvaraj.config.auto.DbOp
 import io.ebean.Model
 import io.ebean.annotation.*
 import io.ebean.annotation.Index
+import io.javalin.http.BadRequestResponse
 import jakarta.persistence.*
 import java.time.LocalDateTime
 import java.util.*
@@ -22,7 +23,19 @@ enum class CustomerType {
 }
 
 data class Tags(val tags: List<String>)
-data class Comment(var text: String, val at: LocalDateTime, var by: String, var url: String? = null)
+
+data class Comment(
+    var text: String,
+    val at: LocalDateTime = LocalDateTime.now(),
+    var by: String = Session.currentUser(),
+    var url: String? = null
+) : Comparable<Comment> {
+    override fun compareTo(other: Comment): Int {
+        return at.compareTo(other.at)
+    }
+
+}
+
 data class Attribute(
     val name: String,
     val description: String,
@@ -32,7 +45,7 @@ data class Attribute(
 
 
 @MappedSuperclass
-open class SimpleBaseModel : Model() {
+abstract class SimpleBaseModel : Model() {
 
     @Id
     @GeneratedValue
@@ -74,7 +87,7 @@ open class BaseModel : SimpleBaseModel() {
 
     @DbJsonB
     @ReadonlyDto
-    var comments: List<Comment> = arrayListOf()
+    var comments: Set<Comment> = hashSetOf()
 
     @DbJsonB
     @ReadonlyDto
@@ -235,9 +248,11 @@ class CustomerPerson : BaseTenantModel() {
     @DbDefault("0")
     var customer: Customer? = null
     var name: String = ""
+
     @DbArray
     @DbDefault("{}")
     var phones: List<String> = arrayListOf()
+
     @DbArray
     @DbDefault("{}")
     var emails: List<String> = arrayListOf()
@@ -247,8 +262,12 @@ class CustomerPerson : BaseTenantModel() {
 }
 
 @Entity
-@Dto(extraDto = [ExtraDto(name = "DocumentViewDto", readonly = true)])
-@Api(paths = [Path("/api/tenant/document", readDto = "DocumentViewDto", addComment = true, manageTags = true)])
+@Dto(
+    extraDto = [
+        ExtraDto(name = "DocumentViewDto", readonly = true),
+        ExtraDto(name = "DocumentCreateDto", fields = ["attributes"])], makeDefault = false
+)
+@Api(paths = [Path(path = "/api/tenant/document", dto = "DocumentCreateDto", readDto = "DocumentViewDto", addComment = true, manageTags = true)])
 open class Document : BaseTenantModel() {
     var name: String = ""
     var url: String = ""
@@ -260,6 +279,26 @@ open class Document : BaseTenantModel() {
     @ManyToOne(optional = false)
     @DbDefault("0")
     var customer: Customer? = null
+
+    @PrePersist
+    fun validateBeforeSave() {
+        val dt = Session.database.find(DocumentType::class.java)
+            .where()
+            .eq("name", docType)
+            .findOne() ?: throw BadRequestResponse("docType not found for $docType")
+
+        if (dt.requiredAttr.isNotEmpty()) {
+            for (reqAttr in dt.requiredAttr) {
+                val found = attributes[reqAttr.name]?.value !== null
+                if (!found) {
+                    throw BadRequestResponse("Required Attribute ${reqAttr.name} is not present in request")
+                }
+            }
+        }
+        if (dt.isPersonal && person == null) {
+            throw BadRequestResponse("docType $docType is personal, must have a person associated with it")
+        }
+    }
 }
 
 data class WorkflowDocs(
@@ -279,9 +318,9 @@ data class WorkflowStep(
 @Entity
 @Dto(
     [
-        ExtraDto("TenantWorkflowDto", ["tenant"]),
-        ExtraDto("TenantWorkflowViewDto", ["tenant"], readonly = true),
-        ExtraDto("SystemWorkflowViewDto", readonly = true)
+        ExtraDto(name = "TenantWorkflowDto", fields = ["tenant"]),
+        ExtraDto(name = "TenantWorkflowViewDto", fields = ["tenant"], readonly = true),
+        ExtraDto(name = "SystemWorkflowViewDto", readonly = true)
     ]
 )
 @Api(
@@ -312,6 +351,8 @@ data class WorkflowHistory(
     val startedOn: LocalDateTime?,
     val completedOn: LocalDateTime?,
     val blockedOn: LocalDateTime?,
+    val description: String? = null,
+    val status: WorkflowStatus? = null,
     val comments: List<Comment> = arrayListOf()
 )
 
@@ -322,7 +363,7 @@ data class WorkflowDetails(
 
 
 enum class TaskAction {
-    SAVE, NEXT
+    SAVE, NEXT, BACK
 }
 
 @Entity

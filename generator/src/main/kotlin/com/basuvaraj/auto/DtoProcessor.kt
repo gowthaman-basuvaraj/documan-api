@@ -4,9 +4,6 @@ import com.google.auto.service.AutoService
 import com.hanggrian.kotlinpoet.classNamed
 import com.squareup.kotlinpoet.*
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
-import com.squareup.kotlinpoet.jvm.throws
-import io.javalin.http.BadRequestResponse
-import io.javalin.http.NotFoundResponse
 import jakarta.persistence.ManyToOne
 import java.io.File
 import java.util.*
@@ -81,13 +78,14 @@ class DtoProcessor : AbstractProcessor() {
                 val isReadDto = extraDto.readonly
                 val variables = allVariables
                     .filter {
-                        //if skipDto is not present, then add
-                        (it.getAnnotation(SkipDto::class.java) == null ||
-                                //else if extraFields are mentioned then add
-                                extraDto.fields.contains(it.simpleName.toString()))
+                        //if extraFields are mentioned then add
+                        (extraDto.fields.contains(it.simpleName.toString()) ||
+                                //if skipDto is not present, then add
+                                it.getAnnotation(SkipDto::class.java) == null
+                                )
                     }.filter {
                         //if readDto, then add if it contains the annotation, else skip for rest
-                        isReadDto || it.getAnnotation(ReadonlyDto::class.java) == null
+                        isReadDto || (extraDto.fields.contains(it.simpleName.toString()) || it.getAnnotation(ReadonlyDto::class.java) == null)
                     }
 
                 val manyToOnes = allVariables.filter {
@@ -110,6 +108,7 @@ class DtoProcessor : AbstractProcessor() {
                         .addImport("io.javalin.http", "BadRequestResponse", "NotFoundResponse")
                         .addType(
                             TypeSpec.classBuilder(fileName)
+                                .addModifiers(KModifier.DATA)
                                 .primaryConstructor(FunSpec.constructorBuilder().apply {
                                     variables.forEach { variableElement ->
                                         val varName = variableElement.simpleName.toString()
@@ -380,11 +379,9 @@ class DtoProcessor : AbstractProcessor() {
                             """${ve.simpleName} = this.${ve.simpleName}?.to${emb.name}() ?: throw BadRequestResponse("${ve.simpleName} is required")"""
                     }
                 } else {
-                    if(nullable) {
+                    if (nullable) {
                         "${ve.simpleName} = this.${ve.simpleName}?.toId()"
-                    }
-
-                    else {
+                    } else {
                         """${ve.simpleName} = this.${ve.simpleName}?.toId()  ?: throw BadRequestResponse("${ve.simpleName} is required")"""
                     }
                 }

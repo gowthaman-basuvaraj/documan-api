@@ -122,7 +122,7 @@ object Session {
                     JcaPEMWriter(s).use { p ->
                         p.writeObject(privateKey)
                     }
-                    logger.warn("Private Key\n${s.toString()}")
+                    logger.warn("Private Key\n$s")
 
                 }
 
@@ -131,7 +131,7 @@ object Session {
                         p.writeObject(publicKey)
                     }
 
-                    logger.warn("Public Key\n${s.toString()}")
+                    logger.warn("Public Key\n$s")
                 }
             }
         }
