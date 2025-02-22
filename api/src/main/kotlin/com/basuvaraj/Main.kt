@@ -2,6 +2,7 @@ package com.basuvaraj
 
 import com.basuvaraj.auth.Auth
 import com.basuvaraj.config.AppConfig
+import com.basuvaraj.controllers.Entities
 import com.basuvaraj.controllers.common.FileCtrl
 import com.basuvaraj.controllers.tenant.TasksStepCtrl
 import com.basuvaraj.domain.*
@@ -147,6 +148,15 @@ fun main() {
                         post("/{id}/comment", DocumentCtrl::addComment)
                         post("/{id}/tags", DocumentCtrl::manageTags)
                     }
+
+                    get("/{entity}", Entities::getAll)
+                    post("/{entity}/next", Entities::getNextSeqNo)
+                    get("/{entity}/{id}", Entities::view)
+                    post("/{entity}/search", Entities::search)
+                    post("/{entity}", Entities::create)
+
+                    put("/{entity}/{id}", Entities::update)
+                    delete("/{entity}/{id}", Entities::delete)
                 }
                 path("/admin") {
                     before {
@@ -206,7 +216,12 @@ fun main() {
     }
     app.exception(MissingKotlinParameterException::class.java) { ife, ctx ->
         logger.error("exception in kotlin parameter", ife)
-        ctx.status(400).json(mapOf("status" to false, "message" to "invalid data format, ${ife.parameter.name} is missing in payload"))
+        ctx.status(400).json(
+            mapOf(
+                "status" to false,
+                "message" to "invalid data format, ${ife.parameter.name} is missing in payload"
+            )
+        )
     }
     app.start(7654)
     SDNotify.sendNotify()

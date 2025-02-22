@@ -27,6 +27,9 @@ dependencies {
     implementation(project(":models"))
     kapt(project(":models"))
 
+    implementation(libs.jackson.databind)
+    implementation(libs.jackson.kotlin)
+
     implementation(libs.javalin.core)
     //ebean
     implementation(libs.ebean.core)

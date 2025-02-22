@@ -39,6 +39,7 @@ kotlin-poet = { group = "com.squareup", name = "kotlinpoet", version.ref = "kotl
 kotlin-poet-metadata = { group = "com.squareup", name = "kotlinpoet-metadata", version.ref = "kotlin-poet" }
 kotlin-poet-dsl = { group = "com.hanggrian", name = "kotlinpoet-dsl", version.ref = "kotlin-poet-dsl" }
 google-auto = "com.google.auto.service:auto-service:1.1.1"
+jackson-databind = "com.fasterxml.jackson.core:jackson-databind:2.16.+"
 jackson-kotlin = "com.fasterxml.jackson.module:jackson-module-kotlin:2.16.+"
 jackson-jsr310 = "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.16.+"
 bouncycastle-bcprov = "org.bouncycastle:bcprov-jdk18on:1.79"

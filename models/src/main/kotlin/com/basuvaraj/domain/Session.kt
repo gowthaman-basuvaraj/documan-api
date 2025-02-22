@@ -189,6 +189,8 @@ object Session {
     }
 
     fun jwk(): MutableMap<String, Any> = keypair.toParams(JsonWebKey.OutputControlLevel.PUBLIC_ONLY)
+
+
 }
 
 @FunctionalInterface
