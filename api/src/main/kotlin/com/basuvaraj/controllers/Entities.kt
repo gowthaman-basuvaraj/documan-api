@@ -95,6 +95,7 @@ object Entities {
         path = "/api/tenant/{entity}/{id}",
         methods = [HttpMethod.DELETE],
         tags = ["Entity"],
+        operationId = "deleteAnEntity",
 
         description = "delete an entity for a given id",
         pathParams = [
@@ -119,7 +120,9 @@ object Entities {
     @OpenApi(
         path = "/api/tenant/{entity}/{id}",
         methods = [HttpMethod.PUT],
-        description = "update an entity for a given id, with the given fields",
+        operationId = "updateAnEntity",
+
+        description = "update an entity for a given id",
         pathParams = [
             OpenApiParam(name = "entity", type = String::class),
             OpenApiParam(name = "id", type = String::class),
@@ -127,12 +130,6 @@ object Entities {
         tags = ["Entity"],
 
         queryParams = [
-            OpenApiParam(
-                name = "purge",
-                type = Boolean::class,
-                required = false,
-                description = "replace the data with given body (default false)"
-            ),
         ],
         requestBody = OpenApiRequestBody(
             required = true,
@@ -146,14 +143,10 @@ object Entities {
         ]
     )
     fun update(ctx: Context) {
-        val purgeExisting = ctx.queryParam("purge")?.toBooleanStrictOrNull() == true
         val e = database.findDataModelByEntityAndUniqId(ctx.pathParam("entity"), ctx.pathParam("id"))
 
         val newData = ctx.bodyAsClass<Map<String, Any>>()
         verifyKeys(newData)
-        if (purgeExisting) {
-            e.data.clear();
-        }
         e.data.putAll(newData)
 
         e.update()
@@ -174,12 +167,22 @@ object Entities {
             OpenApiParam(name = "entity", type = String::class),
         ],
         operationId = "searchAllEntity",
-        path = "/api/tenant/{entity}",
+        path = "/api/tenant/{entity}/search",
         tags = ["Entity"],
         methods = [HttpMethod.POST],
         requestBody = OpenApiRequestBody(
             content = [
-                OpenApiContent(from = SearchParams::class, example = "{}")
+                OpenApiContent(
+                    from = SearchParams::class, example = """{
+  "dateRange": ["2024-05-01", "2024-05-24"],
+  "createdBy":"gowthaman",
+  "orderBy": "sysPk desc",
+  "params": {
+    "number": "KA01HD6677",
+    "owner": "gowthaman"
+  }
+}"""
+                )
             ]
         ),
         responses = [
@@ -305,6 +308,20 @@ object Entities {
             .header("x-per-page", perPage.toString())
     }
 
+
+    @OpenApi(
+        path = "/api/tenant/{entity}/next",
+        methods = [HttpMethod.GET],
+        description = "get next seq number entity",
+        operationId = "getSeqNoOfEntity",
+        tags = ["Entity"],
+        pathParams = [
+            OpenApiParam(name = "entity", type = String::class),
+        ],
+        responses = [
+            OpenApiResponse("200", content = [OpenApiContent(from = SequenceNumber::class)]),
+        ]
+    )
     fun getNextSeqNo(ctx: Context) {
         val entity = ctx.pathParam("entity").uppercase()
 
@@ -321,6 +338,22 @@ object Entities {
         ctx.json(seq).status(HttpStatus.OK)
     }
 
+    @OpenApi(
+        path = "/api/tenant/{entity}/{id}",
+        methods = [HttpMethod.GET],
+        description = "get an entity",
+        operationId = "getAnEntity",
+
+        tags = ["Entity"],
+        pathParams = [
+            OpenApiParam(name = "entity", type = String::class),
+            OpenApiParam(name = "id", type = String::class, description = "unique identifier"),
+        ],
+        responses = [
+            OpenApiResponse("200", content = [OpenApiContent(from = DataModel::class)]),
+            OpenApiResponse("404")
+        ]
+    )
     fun view(it: Context) {
         database.save(
             AuditLog().apply {
@@ -339,17 +372,11 @@ object Entities {
         path = "/api/tenant/{entity}",
         methods = [HttpMethod.POST],
         description = "create an entity",
+        operationId = "createAnEntity",
+
         tags = ["Entity"],
         pathParams = [
             OpenApiParam(name = "entity", type = String::class),
-        ],
-        queryParams = [
-            OpenApiParam(
-                name = "purge",
-                type = Boolean::class,
-                required = false,
-                description = "replace the data with given body (default false)"
-            ),
         ],
         requestBody = OpenApiRequestBody(
             required = true,
@@ -488,5 +515,5 @@ data class SearchParams(
     val orderBy: String = "sysPk asc"
 )
 
-data class SequenceNumber(val number: String)
+data class SequenceNumber(val uniqueIdentifier: String)
 
