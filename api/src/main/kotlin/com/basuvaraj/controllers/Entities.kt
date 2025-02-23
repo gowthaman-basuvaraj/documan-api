@@ -155,7 +155,7 @@ object Entities {
 
     private fun verifyKeys(newData: Map<String, Any>) {
         newData.keys.forEach { key ->
-            if (!SafeStringDeserializer.isSafe(key)) throw IllegalArgumentException("$key is invalid from $newData  ")
+            if (!SafeStringDeserializer.isSafe(key)) throw IllegalArgumentException("$key contains invalid characters")
         }
     }
 
