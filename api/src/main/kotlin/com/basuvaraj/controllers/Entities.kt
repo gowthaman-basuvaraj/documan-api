@@ -97,6 +97,7 @@ object Entities {
         tags = ["Entity"],
         operationId = "deleteAnEntity",
 
+        summary = "delete an entity for a given id",
         description = "delete an entity for a given id",
         pathParams = [
             OpenApiParam(name = "entity", type = String::class),
@@ -162,6 +163,7 @@ object Entities {
 
     @OpenApi(
         summary = "Search all Entity",
+        description = "Search all Entity",
 
         pathParams = [
             OpenApiParam(name = "entity", type = String::class),
@@ -261,6 +263,7 @@ object Entities {
 
     @OpenApi(
         summary = "Get all Entity",
+        description = "Get all Entity",
         operationId = "getAllEntity",
         path = "/api/tenant/{entity}",
 
@@ -313,6 +316,7 @@ object Entities {
         path = "/api/tenant/{entity}/next",
         methods = [HttpMethod.GET],
         description = "get next seq number entity",
+        summary = "get next seq number entity",
         operationId = "getSeqNoOfEntity",
         tags = ["Entity"],
         pathParams = [
@@ -372,6 +376,7 @@ object Entities {
         path = "/api/tenant/{entity}",
         methods = [HttpMethod.POST],
         description = "create an entity",
+        summary = "create an entity",
         operationId = "createAnEntity",
 
         tags = ["Entity"],
