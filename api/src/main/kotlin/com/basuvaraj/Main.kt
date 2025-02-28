@@ -58,6 +58,7 @@ fun main() {
         cfg.bundledPlugins.enableCors { cors ->
             cors.addRule {
                 it.reflectClientOrigin = true
+                it.allowHost("http://localhost:5173")
                 it.exposeHeader("x-max-pages")
                 it.exposeHeader("x-current-page")
                 it.exposeHeader("x-per-page")
