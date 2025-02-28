@@ -58,6 +58,10 @@ fun main() {
         cfg.bundledPlugins.enableCors { cors ->
             cors.addRule {
                 it.anyHost()
+                it.exposeHeader("x-max-pages")
+                it.exposeHeader("x-current-page")
+                it.exposeHeader("x-per-page")
+                it.exposeHeader("x-total-records")
             }
         }
         cfg.router.apiBuilder {
