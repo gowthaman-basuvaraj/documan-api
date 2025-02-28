@@ -62,6 +62,7 @@ fun main() {
                 it.exposeHeader("x-current-page")
                 it.exposeHeader("x-per-page")
                 it.exposeHeader("x-total-records")
+                it.allowCredentials = true
             }
         }
         cfg.router.apiBuilder {
