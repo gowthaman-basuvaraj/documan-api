@@ -57,13 +57,12 @@ fun main() {
         cfg.http.gzipOnlyCompression()
         cfg.bundledPlugins.enableCors { cors ->
             cors.addRule {
+                System.err.println("reflectClientOrigin = true")
                 it.reflectClientOrigin = true
-                it.allowHost("http://localhost:5173")
                 it.exposeHeader("x-max-pages")
                 it.exposeHeader("x-current-page")
                 it.exposeHeader("x-per-page")
                 it.exposeHeader("x-total-records")
-                it.allowCredentials = true
             }
         }
         cfg.router.apiBuilder {
