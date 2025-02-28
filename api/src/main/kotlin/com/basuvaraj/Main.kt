@@ -57,7 +57,7 @@ fun main() {
         cfg.http.gzipOnlyCompression()
         cfg.bundledPlugins.enableCors { cors ->
             cors.addRule {
-                it.anyHost()
+                it.reflectClientOrigin = true
                 it.exposeHeader("x-max-pages")
                 it.exposeHeader("x-current-page")
                 it.exposeHeader("x-per-page")
