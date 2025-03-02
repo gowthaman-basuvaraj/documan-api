@@ -182,7 +182,7 @@ object TasksStepCtrl {
         }
         wi.lastAction = tn.action
         if (tn.comment != null && tn.comment.text.isNotEmpty()) {
-            logger.warn("Saving Comment {}", tn.comment)
+            logger.warn("Saving Comment ${tn.comment}")
             wi.comments += tn.comment.copy(by = currentUser(), at = LocalDateTime.now())
         }
 
