@@ -189,19 +189,19 @@ object TasksStepCtrl {
         if (tn.action == TaskAction.NEXT) {
             when (tn.status) {
                 WorkflowStatus.COMPLETED -> {
-                    logger.warn("task is completed, set current & next step to null")
+                    logger.warn("task[${tn.step.name}] is completed, set current & next step to null")
                     wi.currentStep = null
                     wi.nextStep = null
                 }
 
                 WorkflowStatus.BLOCKED -> {
-                    logger.warn("task is blocked, set current & next step to {}, {}", tn.step.stepId, tn.step.stepId + 1)
+                    logger.warn("task[${tn.step.name}] is blocked, set current & next step to  ${tn.step.stepId}, ${tn.step.stepId + 1}")
                     wi.currentStep = tn.step.stepId
                     wi.nextStep = tn.step.stepId + 1
                 }
 
                 else -> {
-                    logger.warn("task is started, set current & next step to {}, {}", tn.step.stepId+1, tn.step.stepId + 2)
+                    logger.warn("task[${tn.step.name}] is started, set current & next step to  ${tn.step.stepId+1}, ${tn.step.stepId + 2}")
 
                     wi.currentStep = tn.step.stepId + 1
                     wi.nextStep = tn.step.stepId + 2
@@ -211,12 +211,12 @@ object TasksStepCtrl {
             if (tn.step.stepId == firstStep.idx) {
                 throw BadRequestResponse("cannot go back from first step")
             }
-            logger.warn("task is going back, set current & next step to {}, {}", tn.step.stepId-1, tn.step.stepId)
+            logger.warn("task[${tn.step.name}] is going back, set current & next step to  ${tn.step.stepId-1}, ${tn.step.stepId}")
 
             wi.currentStep = tn.step.stepId - 1
             wi.nextStep = tn.step.stepId
         } else { //save
-            logger.warn("task is save, set current & next step to {}, {}", tn.step.stepId, tn.step.stepId+1)
+            logger.warn("task[${tn.step.name}] is save, set current & next step to  ${tn.step.stepId}, ${tn.step.stepId+1}")
 
             wi.currentStep = tn.step.stepId
             //set this to null, if this is last step
