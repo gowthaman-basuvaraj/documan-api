@@ -67,12 +67,12 @@ object TasksStepCtrl {
     }
 
     @OpenApi(
-        summary = "move task to next step",
+        summary = "save/move task to next step",
         path = "/api/tenant/task/{id}/next",
         methods = [HttpMethod.POST],
         operationId = "nextStep",
         pathParams = [OpenApiParam("id", type = Int::class, description = "id of task")],
-        description = "move task to next step",
+        description = "save/move task to next step",
         tags = ["Task"],
         requestBody = OpenApiRequestBody(content = [OpenApiContent(TaskStep::class)]),
         responses = [
@@ -182,22 +182,27 @@ object TasksStepCtrl {
         }
         wi.lastAction = tn.action
         if (tn.comment != null && tn.comment.text.isNotEmpty()) {
+            logger.warn("Saving Comment {}", tn.comment)
             wi.comments += tn.comment.copy(by = currentUser(), at = LocalDateTime.now())
         }
 
         if (tn.action == TaskAction.NEXT) {
             when (tn.status) {
                 WorkflowStatus.COMPLETED -> {
+                    logger.warn("task is completed, set current & next step to null")
                     wi.currentStep = null
                     wi.nextStep = null
                 }
 
                 WorkflowStatus.BLOCKED -> {
+                    logger.warn("task is blocked, set current & next step to {}, {}", tn.step.stepId, tn.step.stepId + 1)
                     wi.currentStep = tn.step.stepId
                     wi.nextStep = tn.step.stepId + 1
                 }
 
                 else -> {
+                    logger.warn("task is started, set current & next step to {}, {}", tn.step.stepId+1, tn.step.stepId + 2)
+
                     wi.currentStep = tn.step.stepId + 1
                     wi.nextStep = tn.step.stepId + 2
                 }
@@ -206,9 +211,13 @@ object TasksStepCtrl {
             if (tn.step.stepId == firstStep.idx) {
                 throw BadRequestResponse("cannot go back from first step")
             }
+            logger.warn("task is going back, set current & next step to {}, {}", tn.step.stepId-1, tn.step.stepId)
+
             wi.currentStep = tn.step.stepId - 1
             wi.nextStep = tn.step.stepId
         } else { //save
+            logger.warn("task is save, set current & next step to {}, {}", tn.step.stepId, tn.step.stepId+1)
+
             wi.currentStep = tn.step.stepId
             //set this to null, if this is last step
             if (tn.step.stepId == lastStep.idx) {
