@@ -54,6 +54,7 @@ object Session {
             val value = entry.value.value
             when (op) {
                 DbOp.EQ -> w.eq(entry.key, value)
+                DbOp.NE -> w.ne(entry.key, value)
                 DbOp.GT -> w.gt(entry.key, value)
                 DbOp.GTE -> w.ge(entry.key, value)
                 DbOp.LT -> w.lt(entry.key, value)
