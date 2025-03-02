@@ -5,4 +5,4 @@ enum class DbOp(val dbOps: String) {
     EQ("eq"), NE("ne"), GT("gt"), GTE("gte"), LT("lt"), LTE("lte"), CONTAINS("in"),
     NOT_CONTAINS("not in"), BETWEEN("between"), IN_ARRAY("arrayContains"),
 }
-data class DbFilter(val op: DbOp, val value: Any)
+data class DbFilter(val op: DbOp, val value: Any, val type: String? = null)

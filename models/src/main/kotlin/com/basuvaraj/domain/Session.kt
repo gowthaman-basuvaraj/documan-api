@@ -31,6 +31,7 @@ import java.security.interfaces.RSAPublicKey
 import java.security.spec.PKCS8EncodedKeySpec
 import java.security.spec.X509EncodedKeySpec
 import java.time.LocalDateTime
+import java.time.format.DateTimeParseException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArraySet
 import kotlin.concurrent.thread
@@ -49,9 +50,19 @@ object Session {
     }
 
     fun applyFilter(w: ExpressionList<*>, x: Map<String, DbFilter>) {
+        fun castValue(v: Any, t: String?): Any {
+            if (t == "datetime" && v is String) {
+                try {
+                    return LocalDateTime.parse(v)
+                } catch (e: Exception) {
+                    logger.warn("$v is not a datetime?", e)
+                }
+            }
+            return v
+        }
         x.entries.forEach { entry ->
             val op = entry.value.op
-            val value = entry.value.value
+            val value = castValue(entry.value.value, entry.value.type)
             when (op) {
                 DbOp.EQ -> w.eq(entry.key, value)
                 DbOp.NE -> w.ne(entry.key, value)
