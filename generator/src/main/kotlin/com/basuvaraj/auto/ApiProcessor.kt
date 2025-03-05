@@ -317,7 +317,7 @@ class ApiProcessor : AbstractProcessor() {
                 addMember("tags = %L", "[\"$simpleName\"]")
                 addMember("pathParams = %L", "[OpenApiParam(name = \"id\", required = true, description = \"id of task\")]")
                 addMember(
-                    "requestBody = %L", "OpenApiRequestBody(content = [OpenApiContent(Comment::class)])"
+                    "requestBody = %L", "OpenApiRequestBody(content = [OpenApiContent(CommentDto::class)])"
                 )
                 addMember("methods = %L", "[HttpMethod.POST]")
                 addMember(
@@ -326,7 +326,7 @@ class ApiProcessor : AbstractProcessor() {
             })
         append(
             """
-                                |val t = ctx.bodyAsClass(Comment::class.java)
+                                |val t = ctx.bodyAsClass(CommentDto::class.java).toComment()
                                 |logger.warn("Tenant[${'$'}{currentTenant()}] User[${'$'}{currentUser()}] adding comment [{}] to [$entityName] Id [{}]", t, ctx.pathParam("id")) 
                                 |val d = database.find($clsName::class.java, ctx.pathParam("id")) ?: throw NotFoundResponse()
                                 |d.comments += listOf(t)

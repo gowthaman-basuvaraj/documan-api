@@ -23,7 +23,9 @@ enum class CustomerType {
 }
 
 data class Tags(val tags: List<String>)
-
+data class CommentDto(val text: String, val url: String = "") {
+    fun toComment() = Comment(text = this.text, url = this.url, at = LocalDateTime.now(), by = Session.currentUser())
+}
 data class Comment(
     var text: String,
     val at: LocalDateTime = LocalDateTime.now(),
