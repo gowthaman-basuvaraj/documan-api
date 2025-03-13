@@ -102,7 +102,8 @@ object FileCtrl {
             val url = upload(
                 file.content(),
                 "documan",
-                file.filename(),
+                file.filename().replace(Regex("[^0-9a-zA-Z_.-]"),"_").replace(Regex("_{2,}"),"_")
+                    .trimStart('_'),
                 "hetzner"
             )
             it.json(FileUploadResponse(url))
