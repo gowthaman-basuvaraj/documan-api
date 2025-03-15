@@ -73,7 +73,7 @@ object FileCtrl {
                 .build()
         )
         val remoteUrl = getKey(provider).remoteUrl.replace("%store%", objStore).replace("%name%", name)
-
+        logger.warn("uploaded ${fn.absolutePath} to $remoteUrl")
         return remoteUrl
 
     }
@@ -102,7 +102,9 @@ object FileCtrl {
             val url = upload(
                 file.content(),
                 "documan",
-                file.filename().replace(Regex("[^0-9a-zA-Z_.-]"),"_").replace(Regex("_{2,}"),"_")
+                file.filename()
+                    .replace(Regex("[^0-9a-zA-Z_.-]"), "_")
+                    .replace(Regex("_{2,}"), "_")
                     .trimStart('_'),
                 "hetzner"
             )
