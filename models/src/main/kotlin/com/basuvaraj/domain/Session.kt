@@ -7,6 +7,7 @@ import com.basuvaraj.config.auto.DbOp
 import com.fasterxml.jackson.databind.DeserializationFeature
 import com.fasterxml.jackson.databind.SerializationFeature
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import com.fasterxml.jackson.module.kotlin.readValue
 import io.ebean.Database
 import io.ebean.DatabaseFactory
 import io.ebean.ExpressionList
@@ -31,7 +32,6 @@ import java.security.interfaces.RSAPublicKey
 import java.security.spec.PKCS8EncodedKeySpec
 import java.security.spec.X509EncodedKeySpec
 import java.time.LocalDateTime
-import java.time.format.DateTimeParseException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArraySet
 import kotlin.concurrent.thread
@@ -71,7 +71,31 @@ object Session {
                 DbOp.LT -> w.lt(entry.key, value)
                 DbOp.LTE -> w.le(entry.key, value)
                 DbOp.CONTAINS -> w.`in`(entry.key, value)
-                DbOp.IN_ARRAY -> w.arrayContains(entry.key, value)
+                DbOp.IN_ARRAY -> {
+                    if (value is List<*>) {
+                        //stupid HACK, need to find a better wat to do this
+                        val json: String = om.writeValueAsString(value)
+                        w.arrayContains(
+                            entry.key,
+                            *om.readValue<List<Any>>(json).toTypedArray()
+                        )
+                    } else {
+                        w.arrayContains(entry.key, value)
+                    }
+                }
+
+                DbOp.NOT_IN_ARRAY -> {
+                    if (value is List<*>) {
+                        //stupid HACK, need to find a better wat to do this
+                        val json: String = om.writeValueAsString(value)
+                        w.arrayNotContains(
+                            entry.key,
+                            *om.readValue<List<Any>>(json).toTypedArray()
+                        )
+                    } else {
+                        w.arrayNotContains(entry.key, value)
+                    }
+                }
                 DbOp.NOT_CONTAINS -> w.notIn(entry.key, value)
                 DbOp.BETWEEN -> {
                     if (value is List<*>) w.between(entry.key, value.first()!!, value.last()!!)
