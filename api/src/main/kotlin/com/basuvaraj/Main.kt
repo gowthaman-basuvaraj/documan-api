@@ -2,6 +2,7 @@ package com.basuvaraj
 
 import com.basuvaraj.auth.Auth
 import com.basuvaraj.config.AppConfig
+import com.basuvaraj.controllers.CustomerExtraCtrl
 import com.basuvaraj.controllers.Entities
 import com.basuvaraj.controllers.common.FileCtrl
 import com.basuvaraj.controllers.tenant.TasksStepCtrl
@@ -119,6 +120,7 @@ fun main() {
                     path("/customer") {
                         get("", CustomerCtrl::getAll)
                         post("", CustomerCtrl::save)
+                        get("/gstin", CustomerExtraCtrl::getGstin)
                         post("/{id}", CustomerCtrl::update)
                         get("/{id}", CustomerCtrl::getOne)
                         delete("/{id}", CustomerCtrl::delete)
