@@ -11,7 +11,7 @@ object CustomerExtraCtrl {
 
     @OpenApi(
         summary = "get all gstins in the system",
-        path = "/api/tenant/customer/gsin",
+        path = "/api/tenant/customer/gstin",
         methods = [HttpMethod.GET],
         pathParams = [],
         operationId = "getGstin",
