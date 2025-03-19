@@ -5,6 +5,7 @@ import com.basuvaraj.config.AppConfig
 import com.basuvaraj.controllers.CustomerExtraCtrl
 import com.basuvaraj.controllers.Entities
 import com.basuvaraj.controllers.common.FileCtrl
+import com.basuvaraj.controllers.tenant.Dashboard
 import com.basuvaraj.controllers.tenant.TasksStepCtrl
 import com.basuvaraj.domain.*
 import com.basuvaraj.domain.Session.currentRoles
@@ -106,6 +107,7 @@ fun main() {
                             throw UnauthorizedResponse("user does not belong to a tenant")
                         }
                     }
+                    get("/dashboard", Dashboard::dashboard)
                     get("/role", RoleCtrl::getAll)
                     get("/documentType", DocumentTypeCtrl::getAll)
                     get("/workflow", SystemWorkflowCtrl::getAll)

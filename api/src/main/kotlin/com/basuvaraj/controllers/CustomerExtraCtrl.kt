@@ -19,7 +19,7 @@ object CustomerExtraCtrl {
         tags = ["Customer"],
         queryParams = [],
         responses = [
-            OpenApiResponse("200", [OpenApiContent(from = List::class, mimeType = "application/json")])
+            OpenApiResponse("200", [OpenApiContent(from = Array<String>::class, mimeType = "application/json")])
         ],
     )
     fun getGstin(ctx: Context) {
