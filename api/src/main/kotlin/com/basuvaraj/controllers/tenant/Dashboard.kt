@@ -3,6 +3,7 @@ package com.basuvaraj.controllers.tenant
 import com.basuvaraj.domain.*
 import io.javalin.http.Context
 import io.javalin.openapi.*
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -39,8 +40,8 @@ object Dashboard {
     fun dashboard(ctx: Context) {
         val customerId = ctx.queryParam("customer")?.toLongOrNull() ?: 0L
         val userId = ctx.queryParam("user")?.toLongOrNull() ?: 0L
-        val fromDate = ctx.queryParam("from") ?: LocalDateTime.now().withDayOfMonth(1).format(DateTimeFormatter.ISO_DATE)
-        val toDate = ctx.queryParam("to") ?: LocalDateTime.now().format(DateTimeFormatter.ISO_DATE)
+        val fromDate = ctx.queryParam("from") ?: LocalDate.now().withDayOfMonth(1).format(DateTimeFormatter.ISO_DATE)
+        val toDate = ctx.queryParam("to") ?: LocalDate.now().format(DateTimeFormatter.ISO_DATE)
 
         Session.database.find(WorkflowInstance::class.java)
             .where()
@@ -51,8 +52,15 @@ object Dashboard {
                 if (userId != 0L) {
                     eq("assigned_to_id", userId)
                 }
-                ge("createdAt", LocalDateTime.parse(fromDate, DateTimeFormatter.ofPattern("yyyy-MM-dd")))
-                le("createdAt", LocalDateTime.parse(toDate, DateTimeFormatter.ofPattern("yyyy-MM-dd")))
+                ge("createdAt", LocalDate.parse(fromDate, DateTimeFormatter.ofPattern("yyyy-MM-dd")).atStartOfDay())
+
+                le(
+                    "createdAt", LocalDate
+                        .parse(toDate, DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+                        .plusDays(1)
+                        .atStartOfDay()
+                        .minusSeconds(1)
+                )
             }
             .findList()
             .map {
