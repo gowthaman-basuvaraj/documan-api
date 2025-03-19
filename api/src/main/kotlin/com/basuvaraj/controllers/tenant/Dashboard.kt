@@ -3,6 +3,7 @@ package com.basuvaraj.controllers.tenant
 import com.basuvaraj.domain.*
 import io.javalin.http.Context
 import io.javalin.openapi.*
+import org.slf4j.LoggerFactory
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -19,6 +20,8 @@ data class DashboardData(
 )
 
 object Dashboard {
+    private val logger = LoggerFactory.getLogger("Dashboard")
+
     @OpenApi(
         summary = "get dashboard data",
         path = "/api/tenant/dashboard",
@@ -40,8 +43,25 @@ object Dashboard {
     fun dashboard(ctx: Context) {
         val customerId = ctx.queryParam("customer")?.toLongOrNull() ?: 0L
         val userId = ctx.queryParam("user")?.toLongOrNull() ?: 0L
-        val fromDate = ctx.queryParam("from") ?: LocalDate.now().withDayOfMonth(1).format(DateTimeFormatter.ISO_DATE)
-        val toDate = ctx.queryParam("to") ?: LocalDate.now().format(DateTimeFormatter.ISO_DATE)
+        val datePattern = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+        val from = ctx.queryParam("from")
+        val to = ctx.queryParam("to")
+
+        val fromDate: LocalDate = (try {
+            if (from == null || !from.matches(Regex("\\d{4}-\\d{2}-\\d{2}"))) null
+            else LocalDate.parse(from, datePattern)
+        } catch (e: Exception) {
+            null
+        }) ?: LocalDate.now().withDayOfMonth(1)
+
+        val toDate: LocalDate = (try {
+            if (to == null || !to.matches(Regex("\\d{4}-\\d{2}-\\d{2}"))) null
+            else LocalDate.parse(to, datePattern)
+        } catch (e: Exception) {
+            null
+        }) ?: LocalDate.now()
+
+        logger.warn("parsed $from => $fromDate, and $to => $toDate")
 
         ctx.json(
             Session.database.find(WorkflowInstance::class.java)
@@ -53,11 +73,13 @@ object Dashboard {
                     if (userId != 0L) {
                         eq("assigned_to_id", userId)
                     }
-                    ge("createdAt", LocalDate.parse(fromDate, DateTimeFormatter.ofPattern("yyyy-MM-dd")).atStartOfDay())
-
+                    ge(
+                        "createdAt",
+                        fromDate.atStartOfDay()
+                    )
                     le(
-                        "createdAt", LocalDate
-                            .parse(toDate, DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+                        "createdAt",
+                        toDate
                             .plusDays(1)
                             .atStartOfDay()
                             .minusSeconds(1)
