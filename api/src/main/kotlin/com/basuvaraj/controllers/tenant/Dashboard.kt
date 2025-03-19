@@ -43,39 +43,41 @@ object Dashboard {
         val fromDate = ctx.queryParam("from") ?: LocalDate.now().withDayOfMonth(1).format(DateTimeFormatter.ISO_DATE)
         val toDate = ctx.queryParam("to") ?: LocalDate.now().format(DateTimeFormatter.ISO_DATE)
 
-        Session.database.find(WorkflowInstance::class.java)
-            .where()
-            .apply {
-                if (customerId != 0L) {
-                    eq("customer_id", customerId)
-                }
-                if (userId != 0L) {
-                    eq("assigned_to_id", userId)
-                }
-                ge("createdAt", LocalDate.parse(fromDate, DateTimeFormatter.ofPattern("yyyy-MM-dd")).atStartOfDay())
+        ctx.json(
+            Session.database.find(WorkflowInstance::class.java)
+                .where()
+                .apply {
+                    if (customerId != 0L) {
+                        eq("customer_id", customerId)
+                    }
+                    if (userId != 0L) {
+                        eq("assigned_to_id", userId)
+                    }
+                    ge("createdAt", LocalDate.parse(fromDate, DateTimeFormatter.ofPattern("yyyy-MM-dd")).atStartOfDay())
 
-                le(
-                    "createdAt", LocalDate
-                        .parse(toDate, DateTimeFormatter.ofPattern("yyyy-MM-dd"))
-                        .plusDays(1)
-                        .atStartOfDay()
-                        .minusSeconds(1)
-                )
-            }
-            .findList()
-            .map {
-                DashboardData(
-                    taskName = it.workflow!!.name,
-                    taskStatus = it.workflowStatus,
-                    customer = it.customer!!,
-                    user = it.assignedTo!!,
-                    startDateTime = it.startDateTime,
-                    dueDateTime = it.dueDateTime,
-                    startedOn = it.startedOn,
-                    completedOn = it.completedOn
-                )
-            }
+                    le(
+                        "createdAt", LocalDate
+                            .parse(toDate, DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+                            .plusDays(1)
+                            .atStartOfDay()
+                            .minusSeconds(1)
+                    )
+                }
+                .findList()
+                .map {
+                    DashboardData(
+                        taskName = it.workflow!!.name,
+                        taskStatus = it.workflowStatus,
+                        customer = it.customer!!,
+                        user = it.assignedTo!!,
+                        startDateTime = it.startDateTime,
+                        dueDateTime = it.dueDateTime,
+                        startedOn = it.startedOn,
+                        completedOn = it.completedOn
+                    )
+                }
 
+        )
 
     }
 }
