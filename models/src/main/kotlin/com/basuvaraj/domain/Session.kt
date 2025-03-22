@@ -190,7 +190,7 @@ object Session {
         dc.currentTenantProvider = CurrentTenantProvider { currentTenant() }
         dc.currentUserProvider = CurrentUserProvider { currentUser() }
         dc.objectMapper = om
-        dc.setRunMigration(true)
+        dc.isRunMigration = true
     })
 
 
