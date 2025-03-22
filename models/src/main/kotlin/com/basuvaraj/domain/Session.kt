@@ -73,11 +73,10 @@ object Session {
                 DbOp.CONTAINS -> w.`in`(entry.key, value)
                 DbOp.IN_ARRAY -> {
                     if (value is List<*>) {
-                        //stupid HACK, need to find a better wat to do this
-                        val json: String = om.writeValueAsString(value)
+                        val allV: List<Any> = value.map { it as Any }
                         w.arrayContains(
                             entry.key,
-                            *om.readValue<List<Any>>(json).toTypedArray()
+                            *allV.toTypedArray()
                         )
                     } else {
                         w.arrayContains(entry.key, value)
@@ -86,11 +85,10 @@ object Session {
 
                 DbOp.NOT_IN_ARRAY -> {
                     if (value is List<*>) {
-                        //stupid HACK, need to find a better wat to do this
-                        val json: String = om.writeValueAsString(value)
+                        val allV: List<Any> = value.map { it as Any }
                         w.arrayNotContains(
                             entry.key,
-                            *om.readValue<List<Any>>(json).toTypedArray()
+                            *allV.toTypedArray()
                         )
                     } else {
                         w.arrayNotContains(entry.key, value)
